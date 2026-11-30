@@ -544,6 +544,13 @@
         <button type="button" onclick="document.getElementById('order-dialog').close()" class="h-8 w-8 rounded-full border border-white/20 text-gray-300 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <p id="order-save-status" class="hidden rounded-lg border border-red-500/30 bg-red-950/30 p-3 text-xs text-red-200" aria-live="polite"></p>
+      <div id="special-retail-notice" class="hidden rounded-xl border border-gold/40 bg-[#1C1C1E] p-4 text-sm text-gray-200" role="status">
+        <strong class="text-goldLight">Pedido minorista especial: más de 4 cajas.</strong>
+        <p>Un despacho en moto lleva como máximo 4 cajas. Podés hacer pedidos separados o coordinar una entrega personalizada.
+          Podés continuar esta compra y pagar por Nave; nos ocuparemos de la atención especial para acordar la entrega.</p>
+        <a href="https://wa.me/541127401426?text=Hola%2C%20quiero%20acordar%20un%20pedido%20minorista%20especial%20de%20m%C3%A1s%20de%204%20cajas."
+          target="_blank" rel="noopener noreferrer" class="inline-block mt-2 text-goldLight underline">Acordar el pedido por WhatsApp</a>
+      </div>
 
       <div class="space-y-3">
         <div>
@@ -1285,6 +1292,7 @@
         return;
       }
       document.getElementById('order-dialog').showModal();
+      document.getElementById('special-retail-notice').classList.toggle('hidden', validBoxes.length <= 4);
       let previewText = validBoxes.map(({ box, index }) => {
         const personalization = boxSizes[index] === 4 ? boxNames[index]?.trim() : '';
         const boxLabel = boxSizes[index] === 1 ? 'Cajita individual' : 'Caja de 4';
@@ -1747,6 +1755,7 @@
         let text = `Hola Dulce y Feliz! Quiero encargar mi pedido:\n\n`;
         text += `*N.º de pedido:* DF-${String(result.orderNumber).padStart(6, '0')}\n`;
         text += `*Cliente:* ${customName}\n`;
+        if (orderBoxes.length > 4) text += '*Pedido minorista especial:* más de 4 cajas; requiere coordinar una entrega personalizada, no un único despacho en moto.\n';
         text += `*Opción de envío:* ${shippingMethod}\n`;
         if (shippingMethod === 'Coordinar envío por WhatsApp') {
           text += '*Envío:* deseo coordinarlo personalmente por WhatsApp.\n';

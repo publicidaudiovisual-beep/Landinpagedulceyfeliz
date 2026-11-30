@@ -186,6 +186,8 @@ function getOrderSubmission(body) {
     shippingCost: Number(shippingCost.toFixed(2)),
     shippingProvider: typeof order.shippingProvider === 'string' ? order.shippingProvider.trim() : '',
     boxes,
+    boxCount: boxes.length,
+    requiresSpecialAttention: boxes.length > 4,
     items: [...itemCounts.values()],
     total,
     status: 'generated'

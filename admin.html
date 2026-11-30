@@ -1234,6 +1234,7 @@
                 <div>
                   <h4 class="font-medium text-white">${formatOrderNumber(order.orderNumber)} · ${escapeOrderHTML(order.customerName)} <span class="text-xs text-gray-500">${escapeOrderHTML(time)}</span></h4>
                   <p class="mt-1 text-xs text-gray-400">${escapeOrderHTML(order.shippingMethod)} · Pago inicial: ${escapeOrderHTML(order.paymentMethod)}</p>
+                  ${(order.boxes || []).length > 4 ? `<p class="mt-2 rounded-lg border border-gold/40 p-2 text-xs text-goldLight">Pedido minorista especial · ${(order.boxes || []).length} cajas. Requiere atención personalizada; máximo 4 cajas por despacho en moto. No es un revendedor.</p>` : ''}
                   ${order.address ? `<p class="mt-1 text-xs text-gray-500">${escapeOrderHTML(order.address)}</p>` : ''}
                   ${order.destinationType ? `<p class="mt-1 text-xs text-gray-400">Destino: ${order.destinationType === 'empresa' ? 'Empresa' : 'Casa'}</p>` : ''}
                   ${order.businessDeliveryHours ? `<p class="mt-1 text-xs text-gray-400">Horario de recepción: ${escapeOrderHTML(order.businessDeliveryHours)}</p>` : ''}

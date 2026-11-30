@@ -81,6 +81,16 @@ test('el servidor calcula el envío por zona y rechaza tarifas desactualizadas',
   assert.equal(saved.productTotal, 100);
   assert.equal(saved.total, 9421.84);
   assert.equal(saved.delivery.collectionDate, delivery.collectionDate);
+  for (const count of [4, 5]) {
+    const candidate = { ...order, shippingMethod: 'Coordinar envío por WhatsApp', delivery: undefined,
+      paymentMethod: 'Sistema Nave de Galicia / MODO', requiresSpecialAttention: false,
+      boxes: Array.from({ length: count }, () => order.boxes[0]) };
+    const created = await submit(candidate);
+    assert.equal(created.statusCode, 201, 'More than four boxes must still permit a Nave order');
+    assert.equal(saved.boxCount, count);
+    assert.equal(saved.requiresSpecialAttention, count > 4);
+    assert.equal(saved.paymentMethod, 'Sistema Nave de Galicia / MODO');
+  }
   res = await submit({ ...order, delivery: { ...delivery, collectionDate: '2000-01-01' } });
   assert.equal(res.statusCode, 409);
   res = await submit({ ...order, delivery: { ...delivery, shippingPayment: 'separate' } });

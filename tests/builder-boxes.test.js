@@ -88,3 +88,25 @@ test('las nuevas condiciones se muestran y Próximamente no se agrega a la caja'
   ctx.addFlavorToCurrentBox(1);
   assert.equal(ctx.activeBoxes[0].length, 1);
 });
+
+test('el checkout avisa desde la quinta caja física, sin contar cajas vacías ni bloquear el pago', () => {
+  const checkout = html.match(/    function openOrderCheckout\(\) \{[\s\S]*?\n    \}/);
+  assert.ok(checkout);
+  for (const [count, expectedHidden] of [[4, true], [5, false]]) {
+    const elements = {};
+    const ctx = vm.createContext({
+      activeBoxes: [...Array.from({ length: count }, () => [{ name: 'Galleta', price: 6000 }]), []],
+      boxSizes: Array(count + 1).fill(4), boxNames: [],
+      escapeHtml: value => value, alert() { throw new Error('Checkout must remain available'); },
+      openOrderPreviewTotal() {},
+      document: { getElementById(id) {
+        return elements[id] ||= { showModal() { this.open = true; },
+          classList: { toggle(name, hidden) { elements[id].hidden = hidden; } } };
+      } },
+    });
+    vm.runInContext(checkout[0], ctx);
+    ctx.openOrderCheckout();
+    assert.equal(elements['order-dialog'].open, true);
+    assert.equal(elements['special-retail-notice'].hidden, expectedHidden);
+  }
+});
