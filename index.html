@@ -294,8 +294,12 @@
     </section>
 
     <!-- NOVEDADES SECTION -->
-    <section id="novedades" class="border-b border-gold/20 bg-[#121214] py-16 hidden">
-      <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 text-center space-y-4">
+    <section id="novedades" class="relative isolate min-h-screen flex items-center justify-center overflow-hidden border-b border-gold/20 bg-[#121214] py-16 hidden">
+      <video class="absolute inset-0 h-full w-full object-cover" autoplay muted loop playsinline preload="metadata" aria-hidden="true">
+        <source src="Videos/Novedades-Fondo.mp4" type="video/mp4" />
+      </video>
+      <div class="absolute inset-0 bg-black/60" aria-hidden="true"></div>
+      <div class="relative z-10 mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 text-center space-y-4">
         <p class="text-[11px] uppercase tracking-[0.3em] text-goldLight">Novedades & Anuncios</p>
         <h2 id="news-title-render" class="font-serif-luxury text-4xl text-white"></h2>
         <p id="news-text-render" class="text-sm text-gray-300 max-w-2xl mx-auto leading-relaxed"></p>
@@ -795,7 +799,10 @@
             const mRender = document.getElementById('news-media-render');
             const isVid = ann.newsMedia.match(/\.(mp4|MP4|webm|mov)$/);
             if(isVid) {
-              mRender.innerHTML = `<video src="${ann.newsMedia}" autoplay muted loop playsinline class="w-full h-auto rounded-xl object-cover"></video>`;
+              const poster = ann.newsMedia === 'Videos/Scoob-Cookies.mp4'
+                ? ' poster="Videos/Scoob-Cookies-Poster.jpg"'
+                : '';
+              mRender.innerHTML = `<video src="${ann.newsMedia}"${poster} controls preload="metadata" playsinline class="w-full h-auto rounded-xl object-cover" aria-label="Video de novedades con sonido"></video>`;
             } else {
               mRender.innerHTML = `<img src="${ann.newsMedia}" class="w-full h-auto rounded-xl object-cover" />`;
             }
