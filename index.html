@@ -13,7 +13,8 @@
   <link rel="manifest" href="/manifest.webmanifest" />
   <script>
     const appLaunchedAsInstalled = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-    if (appLaunchedAsInstalled) {
+    const shouldShowWelcomeScreen = appLaunchedAsInstalled && !window.matchMedia('(max-width: 767px)').matches;
+    if (shouldShowWelcomeScreen) {
       document.documentElement.classList.add('app-launching');
     }
   </script>
@@ -60,8 +61,9 @@
     .hero-section { min-height: min(880px, calc(100vh - 5rem)); }
     .hero-background-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; opacity: 0; transition: opacity 160ms linear; }
     .hero-background-video.is-active { opacity: 1; }
-    .sound-toggle-button.glow-border-button { position: fixed; left: 1.25rem; bottom: max(1.25rem, env(safe-area-inset-bottom)); z-index: 60; display: flex; width: 3.5rem; height: 3.5rem; align-items: center; justify-content: center; padding: 0; border-radius: 9999px; color: #F3E5AB; cursor: pointer; }
+    .sound-toggle-button.glow-border-button { position: fixed; left: 1.25rem; bottom: max(1.25rem, env(safe-area-inset-bottom)); z-index: 60; display: flex; width: 3.5rem; height: 3.5rem; align-items: center; justify-content: center; padding: 0; border-radius: 9999px; color: #F3E5AB; cursor: pointer; transition: opacity 0.2s ease, visibility 0.2s ease; }
     .sound-toggle-button[hidden] { display: none; }
+    .sound-toggle-button.is-hidden-at-footer { opacity: 0; visibility: hidden; pointer-events: none; }
     .sound-toggle-button i { filter: drop-shadow(0 0 7px rgba(255, 215, 95, 0.95)); }
     .hero-background-overlay { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(11,11,12,0.45), rgba(11,11,12,0.12) 75%), linear-gradient(0deg, rgba(11,11,12,0.25), rgba(11,11,12,0.12) 50%); }
     .video-sequence-enabled .video-reveal { opacity: 0; transform: translateY(1.25rem); transition: opacity .7s ease, transform .7s ease; }
@@ -107,6 +109,11 @@
     .hero-title-backdrop { position: relative; z-index: 0; display: block; width: fit-content; max-width: 100%; isolation: isolate; }
     .hero-title-backdrop::before { position: absolute; z-index: -1; inset: 0 -0.12em; border-radius: 50%; background: rgba(0, 0, 0, 0.42); content: ''; filter: blur(14px); pointer-events: none; }
     .hero-title-main { display: block; margin-top: 0.75rem; font-family: 'Paytone One', sans-serif; font-size: clamp(1.6rem, 4.2vw, 3rem); line-height: 1.3; font-weight: 400; color: #fff; }
+    @media (max-width: 767px) {
+      #hero-video-tag { object-fit: contain; }
+      .gold-hero-title { font-size: clamp(3rem, 10vw, 4rem); }
+      .gold-hero-title .hero-title-word { display: block; }
+    }
     .gold-button { background: linear-gradient(135deg, #D4AF37 0%, #AA771C 100%); color: #0B0B0C; font-weight: 700; transition: all .25s ease; }
     .gold-button:hover { transform: translateY(-1px); box-shadow: 0 15px 35px rgba(212, 175, 55, 0.18); }
     .order-dialog { width: min(36rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); overflow-y: auto; padding: 0; color: #F2F2F2; background: #121214; border: 1px solid rgba(212, 175, 55, 0.35); border-radius: 1rem; box-shadow: 0 24px 80px rgba(0, 0, 0, 0.55); }
@@ -208,7 +215,7 @@
   </div>
   <script>
     document.documentElement.classList.add('video-sequence-enabled');
-    if (appLaunchedAsInstalled) {
+    if (shouldShowWelcomeScreen) {
       const welcomeScreen = document.getElementById('app-welcome-screen');
       const welcomeVideo = welcomeScreen.querySelector('video');
       const welcomeStartedAt = performance.now();
@@ -298,7 +305,7 @@
           <p class="video-reveal inline-block rounded-full border border-gold/40 bg-black/70 px-4 py-2 text-xs font-semibold tracking-wide text-goldLight" data-reveal-progress="8">La apertura de la tienda será el 8 de diciembre</p>
           <h1 class="pt-2 pb-2 text-white">
             <span class="video-reveal hero-title-backdrop" data-reveal-progress="20">
-              <span class="gold-hero-title">Scoob Cookies</span>
+              <span class="gold-hero-title"><span class="hero-title-word">Scoob</span> <span class="hero-title-word">Cookies</span></span>
             </span>
             <span class="video-reveal hero-title-main" data-reveal-progress="32">Galletas Cuchareables de Lujo</span>
           </h1>
@@ -806,6 +813,13 @@
     const newsVideoPlayer = document.getElementById('news-video-player');
     const heroRevealItems = document.querySelectorAll('#home [data-reveal-progress]');
     const newsRevealItems = document.querySelectorAll('#novedades [data-reveal-progress]');
+    const pageFooter = document.querySelector('footer');
+    if (pageFooter && 'IntersectionObserver' in window) {
+      const soundButtonFooterObserver = new IntersectionObserver(([entry]) => {
+        heroAudioButton.classList.toggle('is-hidden-at-footer', entry.isIntersecting);
+      });
+      soundButtonFooterObserver.observe(pageFooter);
+    }
     const BACKGROUND_CROSSFADE_MS = 160;
     const BACKGROUND_CROSSFADE_SECONDS = BACKGROUND_CROSSFADE_MS / 1000;
     const HERO_SCROLL_PAUSE_SECONDS = 0.8;
