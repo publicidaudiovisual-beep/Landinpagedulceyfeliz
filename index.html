@@ -110,7 +110,7 @@
     .hero-title-backdrop::before { position: absolute; z-index: -1; inset: 0 -0.12em; border-radius: 50%; background: rgba(0, 0, 0, 0.42); content: ''; filter: blur(14px); pointer-events: none; }
     .hero-title-main { display: block; margin-top: 0.75rem; font-family: 'Paytone One', sans-serif; font-size: clamp(1.6rem, 4.2vw, 3rem); line-height: 1.3; font-weight: 400; color: #fff; }
     @media (max-width: 767px) {
-      #hero-video-tag { object-fit: contain; }
+      #hero-video-tag { top: 50%; right: auto; bottom: auto; left: 0; height: 65vh; max-height: calc(100dvh - 5rem); transform: translateY(-50%); object-fit: cover; object-position: center; }
       .gold-hero-title { font-size: clamp(3rem, 10vw, 4rem); }
       .gold-hero-title .hero-title-word { display: block; }
     }
@@ -296,7 +296,7 @@
 
   <main>
     <section id="home" class="hero-section relative isolate overflow-hidden bg-[#0B0B0C] flex items-center py-20 lg:py-28">
-      <video id="hero-video-tag" class="hero-background-video is-active" playsinline preload="auto">
+      <video id="hero-video-tag" class="hero-background-video is-active" playsinline preload="none">
         <source id="hero-video-source" src="Videos/Video Hero.mp4" type="video/mp4" />
       </video>
       <div class="hero-background-overlay" aria-hidden="true"></div>
@@ -343,8 +343,8 @@
         <div class="space-y-5">
           <p class="video-reveal text-[11px] uppercase tracking-[0.3em] text-goldLight" data-reveal-progress="10">Novedades & Anuncios</p>
           <h2 id="news-title-render" class="video-reveal font-serif-luxury text-4xl text-white sm:text-5xl" data-reveal-progress="28"></h2>
-          <p id="news-text-render" class="video-reveal mx-auto max-w-2xl text-sm leading-relaxed text-gray-200" data-reveal-progress="48"></p>
           <div id="news-media-render" class="video-reveal mt-7 hidden" data-reveal-progress="70"></div>
+          <p id="news-text-render" class="video-reveal mx-auto max-w-2xl text-sm leading-relaxed text-gray-200" data-reveal-progress="88"></p>
         </div>
       </div>
     </section>
@@ -806,6 +806,13 @@
     let deliveryCountdownTimer = null;
     let deliveryLoadVersion = 0;
     const heroVideo = document.getElementById('hero-video-tag');
+    const MOBILE_HERO_VIDEO_PATH = 'Videos/Bienvenida Dulce y Feliz.mp4';
+    const isMobileHeroViewport = window.matchMedia('(max-width: 767px)').matches;
+    const heroVideoSource = document.getElementById('hero-video-source');
+    if (isMobileHeroViewport && heroVideoSource) {
+      heroVideoSource.src = MOBILE_HERO_VIDEO_PATH;
+      heroVideo.load();
+    }
     const newsBackgroundVideo = document.getElementById('news-background-video');
     const heroAudioButton = document.getElementById('hero-audio-button');
     const heroAudioIcon = document.getElementById('hero-audio-icon');
@@ -974,11 +981,12 @@
         const res = await fetch('./catalog-data.json', { cache: 'no-store' });
         appData = await res.json();
 
-        if(appData.heroVideo) {
+        const configuredHeroVideo = isMobileHeroViewport ? MOBILE_HERO_VIDEO_PATH : appData.heroVideo;
+        if(configuredHeroVideo) {
           const vSource = document.getElementById('hero-video-source');
           const vTag = document.getElementById('hero-video-tag');
-          if(vSource && vTag && vSource.getAttribute('src') !== appData.heroVideo) {
-            vSource.src = appData.heroVideo;
+          if(vSource && vTag && vSource.getAttribute('src') !== configuredHeroVideo) {
+            vSource.src = configuredHeroVideo;
             vTag.load();
             playBackgroundVideo(vTag).catch(error => {
               console.error('No se pudo reproducir el video del hero configurado:', error);
