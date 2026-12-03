@@ -20,7 +20,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Montserrat:wght@300;400;500;600;700&family=Great+Vibes&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Paytone+One&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,600;1,700&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <script>
     tailwind.config = {
@@ -88,10 +88,11 @@
       .glow-border-button { animation: none; }
     }
     .font-serif-luxury { font-family: 'Cormorant Garamond', serif; }
-    .gold-script {
-      font-family: 'Great Vibes', 'Cormorant Garamond', serif;
-      font-weight: 500;
-      font-size: clamp(2.7rem, 9vw, 6.5rem);
+    .gold-hero-title {
+      font-family: 'Paytone One', sans-serif;
+      font-weight: 400;
+      font-style: normal;
+      font-size: clamp(2.35rem, 10vw, 7.5rem);
       line-height: 1.5;
       padding: 0.12em 0.1em 0.18em;
       background: linear-gradient(135deg, #B79350 0%, #89612D 45%, #63441E 100%);
@@ -103,7 +104,9 @@
       paint-order: stroke fill;
       filter: drop-shadow(0 0 2px rgba(255, 244, 198, 0.95)) drop-shadow(0 0 8px rgba(212, 175, 55, 0.82)) drop-shadow(0 0 18px rgba(212, 175, 55, 0.48));
     }
-    .hero-title-main { display: block; margin-top: 0.75rem; font-family: 'Cormorant Garamond', serif; font-size: clamp(1.3rem, 3.5vw, 2.5rem); line-height: 1.3; font-weight: 600; color: #F3F3F2; }
+    .hero-title-backdrop { position: relative; z-index: 0; display: block; width: fit-content; max-width: 100%; isolation: isolate; }
+    .hero-title-backdrop::before { position: absolute; z-index: -1; inset: 0 -0.12em; border-radius: 50%; background: rgba(0, 0, 0, 0.42); content: ''; filter: blur(14px); pointer-events: none; }
+    .hero-title-main { display: block; margin-top: 0.75rem; font-family: 'Paytone One', sans-serif; font-size: clamp(1.6rem, 4.2vw, 3rem); line-height: 1.3; font-weight: 400; color: #fff; }
     .gold-button { background: linear-gradient(135deg, #D4AF37 0%, #AA771C 100%); color: #0B0B0C; font-weight: 700; transition: all .25s ease; }
     .gold-button:hover { transform: translateY(-1px); box-shadow: 0 15px 35px rgba(212, 175, 55, 0.18); }
     .order-dialog { width: min(36rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); overflow-y: auto; padding: 0; color: #F2F2F2; background: #121214; border: 1px solid rgba(212, 175, 55, 0.35); border-radius: 1rem; box-shadow: 0 24px 80px rgba(0, 0, 0, 0.55); }
@@ -294,8 +297,10 @@
         <div class="max-w-4xl space-y-6">
           <p class="video-reveal inline-block rounded-full border border-gold/40 bg-black/70 px-4 py-2 text-xs font-semibold tracking-wide text-goldLight" data-reveal-progress="8">La apertura de la tienda será el 8 de diciembre</p>
           <h1 class="pt-2 pb-2 text-white">
-            <span class="video-reveal gold-script" data-reveal-progress="20">Cookies estilo New York</span>
-            <span class="video-reveal hero-title-main" data-reveal-progress="32">Galletas de Autor</span>
+            <span class="video-reveal hero-title-backdrop" data-reveal-progress="20">
+              <span class="gold-hero-title">Scoob Cookies</span>
+            </span>
+            <span class="video-reveal hero-title-main" data-reveal-progress="32">Galletas Cuchareables de Lujo</span>
           </h1>
 
           <p class="video-reveal max-w-xl text-base sm:text-lg text-white font-medium drop-shadow-md pt-2 pb-4" data-reveal-progress="44">
@@ -803,13 +808,16 @@
     const newsRevealItems = document.querySelectorAll('#novedades [data-reveal-progress]');
     const BACKGROUND_CROSSFADE_MS = 160;
     const BACKGROUND_CROSSFADE_SECONDS = BACKGROUND_CROSSFADE_MS / 1000;
-    const HERO_SCROLL_PAUSE_SECONDS = 1.5;
+    const HERO_SCROLL_PAUSE_SECONDS = 0.8;
+    const NEWS_SCROLL_PAUSE_SECONDS = 1;
     let activeBackgroundVideo = heroVideo;
     let backgroundTransitionInProgress = false;
-    let heroWaitingForScroll = false;
-    let heroScrollResumedThisCycle = false;
     let backgroundSoundEnabled = true;
     let hasCompletedInitialBackgroundCycle = false;
+    const scrollPauseStates = new Map([
+      [heroVideo, { pauseSeconds: HERO_SCROLL_PAUSE_SECONDS, waiting: false, resumed: false }],
+      [newsBackgroundVideo, { pauseSeconds: NEWS_SCROLL_PAUSE_SECONDS, waiting: false, resumed: false }]
+    ]);
     const updateVideoReveals = (video, items) => {
       if (!Number.isFinite(video.duration) || video.duration <= 0) return;
       const progress = (video.currentTime / video.duration) * 100;
@@ -842,29 +850,32 @@
       });
     };
     const getRevealItems = video => video === heroVideo ? heroRevealItems : newsRevealItems;
-    const pauseHeroForScroll = video => {
-      if (video !== heroVideo || heroWaitingForScroll || backgroundTransitionInProgress
-        || heroScrollResumedThisCycle || video.paused || !Number.isFinite(video.duration)
-        || video.duration - video.currentTime > HERO_SCROLL_PAUSE_SECONDS) return false;
-      heroWaitingForScroll = true;
+    const pauseBackgroundForScroll = video => {
+      const state = scrollPauseStates.get(video);
+      if (!state || video !== activeBackgroundVideo || state.waiting || backgroundTransitionInProgress
+        || state.resumed || video.paused || !Number.isFinite(video.duration)
+        || video.duration - video.currentTime > state.pauseSeconds) return false;
+      state.waiting = true;
       video.pause();
       return true;
     };
-    const resumeHeroOnScroll = () => {
-      if (!heroWaitingForScroll || activeBackgroundVideo !== heroVideo) return;
-      heroWaitingForScroll = false;
-      heroScrollResumedThisCycle = true;
-      playBackgroundVideo(heroVideo).catch(error => {
-        console.error('No se pudo reanudar el video del hero después del scroll:', error);
+    const resumeBackgroundOnScroll = () => {
+      const video = activeBackgroundVideo;
+      const state = scrollPauseStates.get(video);
+      if (!state || !state.waiting) return;
+      state.waiting = false;
+      state.resumed = true;
+      playBackgroundVideo(video).catch(error => {
+        console.error('No se pudo reanudar el video de fondo después del scroll:', error);
       });
     };
-    window.addEventListener('scroll', resumeHeroOnScroll, { passive: true });
+    window.addEventListener('scroll', resumeBackgroundOnScroll, { passive: true });
     const watchBackgroundFrames = video => {
       if (video !== activeBackgroundVideo || typeof video.requestVideoFrameCallback !== 'function') return;
       video.requestVideoFrameCallback(() => {
         if (video !== activeBackgroundVideo) return;
         updateVideoReveals(video, getRevealItems(video));
-        if (pauseHeroForScroll(video)) return;
+        if (pauseBackgroundForScroll(video)) return;
         if (!startNextBackground(video)) watchBackgroundFrames(video);
       });
     };
@@ -877,9 +888,15 @@
       const nextVideo = video === heroVideo ? newsBackgroundVideo : heroVideo;
       const completesInitialCycle = video === newsBackgroundVideo && !hasCompletedInitialBackgroundCycle;
       if (completesInitialCycle) backgroundSoundEnabled = false;
-      if (nextVideo === heroVideo) {
-        heroWaitingForScroll = false;
-        heroScrollResumedThisCycle = false;
+      const currentPauseState = scrollPauseStates.get(video);
+      const nextPauseState = scrollPauseStates.get(nextVideo);
+      if (currentPauseState) {
+        currentPauseState.waiting = false;
+        currentPauseState.resumed = false;
+      }
+      if (nextPauseState) {
+        nextPauseState.waiting = false;
+        nextPauseState.resumed = false;
       }
       nextVideo.currentTime = 0;
       updateVideoReveals(nextVideo, getRevealItems(nextVideo));
@@ -911,7 +928,7 @@
       const revealItems = getRevealItems(video);
       video.addEventListener('timeupdate', () => {
         updateVideoReveals(video, revealItems);
-        if (!pauseHeroForScroll(video)) startNextBackground(video);
+        if (!pauseBackgroundForScroll(video)) startNextBackground(video);
       });
       video.addEventListener('loadedmetadata', () => updateVideoReveals(video, revealItems));
       video.addEventListener('playing', () => watchBackgroundFrames(video));
