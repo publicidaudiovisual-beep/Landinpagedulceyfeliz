@@ -58,8 +58,35 @@
       #app-welcome-screen { transition: none; }
     }
     .hero-section { min-height: min(880px, calc(100vh - 5rem)); }
-    .hero-background-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+    .hero-background-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; opacity: 0; transition: opacity 160ms linear; }
+    .hero-background-video.is-active { opacity: 1; }
+    .sound-toggle-button.glow-border-button { position: fixed; right: 1.25rem; bottom: max(1.25rem, env(safe-area-inset-bottom)); z-index: 60; display: flex; width: 3.5rem; height: 3.5rem; align-items: center; justify-content: center; padding: 0; border-radius: 9999px; color: #F3E5AB; cursor: pointer; }
+    .sound-toggle-button[hidden] { display: none; }
+    .sound-toggle-button i { filter: drop-shadow(0 0 7px rgba(255, 215, 95, 0.95)); }
     .hero-background-overlay { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(11,11,12,0.45), rgba(11,11,12,0.12) 75%), linear-gradient(0deg, rgba(11,11,12,0.25), rgba(11,11,12,0.12) 50%); }
+    .video-sequence-enabled .video-reveal { opacity: 0; transform: translateY(1.25rem); transition: opacity .7s ease, transform .7s ease; }
+    .video-sequence-enabled .video-reveal.is-visible { opacity: 1; transform: translateY(0); }
+    @media (prefers-reduced-motion: reduce) {
+      .hero-background-video { transition: none; }
+      .video-sequence-enabled .video-reveal { opacity: 1; transform: none; transition: none; }
+    }
+    @property --glow-button-angle {
+      syntax: "<angle>";
+      inherits: false;
+      initial-value: 0deg;
+    }
+    .glow-border-button { position: relative; isolation: isolate; overflow: hidden; border: 1px solid transparent; border-radius: 0.9rem; background: conic-gradient(from var(--glow-button-angle), transparent 0deg 250deg, var(--glow-dim) 280deg, var(--glow-bright) 310deg, var(--glow-primary) 330deg, transparent 360deg) border-box; box-shadow: 0 0 18px var(--glow-shadow); animation: glow-button-sweep 2.8s linear infinite, glow-button-pulse 2.4s ease-in-out infinite alternate; }
+    .glow-border-button::after { position: absolute; z-index: -1; inset: 1px; border-radius: 0.82rem; background: var(--glow-fill); content: ''; }
+    .gold-glow-button { --glow-dim: #AA771C; --glow-bright: #FFF1AE; --glow-primary: #D4AF37; --glow-shadow: rgba(212,175,55,0.3); --glow-fill: rgba(11,11,12,0.78); }
+    .whatsapp-glow-button { --glow-dim: #16783B; --glow-bright: #C8FFD7; --glow-primary: #32D66B; --glow-shadow: rgba(50,214,107,0.42); --glow-fill: linear-gradient(135deg, rgba(31,130,69,0.9), rgba(4,35,18,0.94) 55%, rgba(24,105,55,0.9)); color: #E8FFF0; }
+    .news-video-dialog { width: min(64rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); padding: 1rem; color: #F2F2F2; background: #121214; border: 1px solid rgba(212,175,55,0.45); border-radius: 1rem; box-shadow: 0 24px 80px rgba(0,0,0,0.65); }
+    .news-video-dialog::backdrop { background: rgba(0,0,0,0.78); backdrop-filter: blur(4px); }
+    .news-video-dialog video { display: block; width: 100%; max-height: calc(100dvh - 8rem); margin: 0 auto; object-fit: contain; }
+    @keyframes glow-button-sweep { to { --glow-button-angle: 360deg; } }
+    @keyframes glow-button-pulse { to { box-shadow: 0 0 30px var(--glow-shadow); } }
+    @media (prefers-reduced-motion: reduce) {
+      .glow-border-button { animation: none; }
+    }
     .font-serif-luxury { font-family: 'Cormorant Garamond', serif; }
     .gold-script {
       font-family: 'Great Vibes', 'Cormorant Garamond', serif;
@@ -67,11 +94,14 @@
       font-size: clamp(2.7rem, 9vw, 6.5rem);
       line-height: 1.5;
       padding: 0.12em 0.1em 0.18em;
-      background: linear-gradient(135deg, #F3E5AB 0%, #D4AF37 45%, #AA771C 100%);
+      background: linear-gradient(135deg, #E5C968 0%, #BD932B 45%, #916718 100%);
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
       display: block;
+      -webkit-text-stroke: 0.6px rgba(77, 52, 12, 0.9);
+      paint-order: stroke fill;
+      filter: drop-shadow(0 0 2px rgba(255, 244, 198, 0.95)) drop-shadow(0 0 8px rgba(212, 175, 55, 0.82)) drop-shadow(0 0 18px rgba(212, 175, 55, 0.48));
     }
     .hero-title-main { display: block; margin-top: 0.75rem; font-family: 'Cormorant Garamond', serif; font-size: clamp(1.3rem, 3.5vw, 2.5rem); line-height: 1.3; font-weight: 600; color: #F3F3F2; }
     .gold-button { background: linear-gradient(135deg, #D4AF37 0%, #AA771C 100%); color: #0B0B0C; font-weight: 700; transition: all .25s ease; }
@@ -174,6 +204,7 @@
     <video muted playsinline loop preload="none" aria-hidden="true"></video>
   </div>
   <script>
+    document.documentElement.classList.add('video-sequence-enabled');
     if (appLaunchedAsInstalled) {
       const welcomeScreen = document.getElementById('app-welcome-screen');
       const welcomeVideo = welcomeScreen.querySelector('video');
@@ -245,7 +276,7 @@
           <a href="https://instagram.com/dulceyfelices" target="_blank" rel="noopener" class="flex h-10 w-10 items-center justify-center rounded-full border border-gold/50 bg-surface text-gold hover:text-white transition-colors">
             <i class="fa-brands fa-instagram"></i>
           </a>
-          <a href="https://wa.me/541127401426?text=Hola%20Dulce%20%26%20Feliz%21%20Quiero%20armar%20mi%20pedido." target="_blank" rel="noopener" class="gold-button rounded-full px-4 py-2 text-[10px] uppercase tracking-[0.18em]">
+          <a href="https://wa.me/541127401426?text=Hola%20Dulce%20%26%20Feliz%21%20Quiero%20armar%20mi%20pedido." target="_blank" rel="noopener" class="glow-border-button whatsapp-glow-button rounded-full px-4 py-2 text-[10px] uppercase tracking-[0.18em]">
             WhatsApp
           </a>
         </div>
@@ -254,39 +285,36 @@
   </header>
 
   <main>
-    <section id="home" class="hero-section relative isolate overflow-hidden border-b border-gold/20 bg-[#0B0B0C] flex items-center py-20 lg:py-28">
-      <video id="hero-video-tag" class="hero-background-video" autoplay muted loop playsinline preload="auto">
-        <source id="hero-video-source" src="Videos/Video Cookies Hero.mp4" type="video/mp4" />
+    <section id="home" class="hero-section relative isolate overflow-hidden bg-[#0B0B0C] flex items-center py-20 lg:py-28">
+      <video id="hero-video-tag" class="hero-background-video is-active" playsinline preload="auto">
+        <source id="hero-video-source" src="Videos/Video Hero.mp4" type="video/mp4" />
       </video>
       <div class="hero-background-overlay" aria-hidden="true"></div>
       <div class="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
         <div class="max-w-4xl space-y-6">
-          <p class="inline-block rounded-full border border-gold/40 bg-black/70 px-4 py-2 text-xs font-semibold tracking-wide text-goldLight">Próxima apertura de la tienda: 1/12/2026</p>
+          <p class="video-reveal inline-block rounded-full border border-gold/40 bg-black/70 px-4 py-2 text-xs font-semibold tracking-wide text-goldLight" data-reveal-progress="8">La apertura de la tienda será el 8 de diciembre</p>
           <h1 class="pt-2 pb-2 text-white">
-            <span class="gold-script">Cookies estilo New York</span>
-            <span class="hero-title-main">Galletas de Autor</span>
+            <span class="video-reveal gold-script" data-reveal-progress="20">Cookies estilo New York</span>
+            <span class="video-reveal hero-title-main" data-reveal-progress="32">Galletas de Autor</span>
           </h1>
 
-          <p class="max-w-xl text-base sm:text-lg text-white font-medium drop-shadow-md pt-2 pb-4">
+          <p class="video-reveal max-w-xl text-base sm:text-lg text-white font-medium drop-shadow-md pt-2 pb-4" data-reveal-progress="44">
             Cookies Premium en presentación estilizada con elegancia y personalización.
           </p>
 
           <div class="flex flex-wrap items-center gap-6 pt-2">
-            <a href="#catalogo" class="gold-button inline-flex items-center justify-center rounded-xl px-6 py-4 text-[11px] uppercase tracking-[0.22em]">
+            <a href="#catalogo" class="video-reveal gold-button inline-flex items-center justify-center rounded-xl px-6 py-4 text-[11px] uppercase tracking-[0.22em]" data-reveal-progress="58">
               Ver galería
             </a>
-            <div class="flex items-center gap-4">
-              <a href="#builder-vip" class="group relative flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-[#1C1C1E] to-[#0B0B0C] border-2 border-gold/60 shadow-xl hover:border-gold hover:scale-105 transition-all">
+            <div class="video-reveal flex items-center gap-4" data-reveal-progress="68">
+              <a href="#builder-vip" aria-label="Armá tu caja aquí" class="glow-border-button gold-glow-button group relative flex h-14 w-14 items-center justify-center rounded-2xl shadow-xl transition-transform hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold">
                 <i class="fa-solid fa-box-open text-gold text-xl"></i>
               </a>
               <span class="text-xs uppercase tracking-[0.2em] font-bold text-goldLight drop-shadow">Armá tu caja aquí</span>
             </div>
-            <button id="install-app-button" type="button" class="inline-flex items-center gap-2 rounded-xl border border-gold/50 px-5 py-3 text-[10px] uppercase tracking-[0.18em] text-goldLight transition-colors hover:bg-gold/10">
+            <button id="install-app-button" type="button" class="video-reveal inline-flex items-center gap-2 rounded-xl border border-gold/50 px-5 py-3 text-[10px] uppercase tracking-[0.18em] text-goldLight transition-colors hover:bg-gold/10" data-reveal-progress="78">
               <i class="fa-solid fa-mobile-screen-button" aria-hidden="true"></i>
               Agregar al inicio
-            </button>
-            <button id="hero-audio-button" type="button" aria-controls="hero-video-tag" class="inline-flex items-center rounded-xl border border-gold/50 bg-black/70 px-5 py-3 text-[10px] uppercase tracking-[0.18em] text-goldLight transition-colors hover:bg-gold/10">
-              Activar sonido
             </button>
           </div>
         </div>
@@ -294,16 +322,18 @@
     </section>
 
     <!-- NOVEDADES SECTION -->
-    <section id="novedades" class="relative isolate min-h-screen flex items-center justify-center overflow-hidden border-b border-gold/20 bg-[#121214] py-16 hidden">
-      <video class="absolute inset-0 h-full w-full object-cover" autoplay muted loop playsinline preload="metadata" aria-hidden="true">
-        <source src="Videos/Novedades-Fondo.mp4" type="video/mp4" />
+    <section id="novedades" class="hero-section relative isolate flex items-center justify-center overflow-hidden border-b border-gold/20 bg-[#0B0B0C] py-20 hidden lg:py-28">
+      <video id="news-background-video" class="hero-background-video" playsinline preload="auto" aria-hidden="true">
+        <source src="Videos/Video Fondo Novedades.mp4" type="video/mp4" />
       </video>
-      <div class="absolute inset-0 bg-black/60" aria-hidden="true"></div>
-      <div class="relative z-10 mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 text-center space-y-4">
-        <p class="text-[11px] uppercase tracking-[0.3em] text-goldLight">Novedades & Anuncios</p>
-        <h2 id="news-title-render" class="font-serif-luxury text-4xl text-white"></h2>
-        <p id="news-text-render" class="text-sm text-gray-300 max-w-2xl mx-auto leading-relaxed"></p>
-        <div id="news-media-render" class="mt-4 max-w-md mx-auto rounded-xl overflow-hidden hidden"></div>
+      <div class="hero-background-overlay" aria-hidden="true"></div>
+      <div class="relative z-10 mx-auto max-w-5xl px-4 text-center sm:px-6 lg:px-8">
+        <div class="space-y-5">
+          <p class="video-reveal text-[11px] uppercase tracking-[0.3em] text-goldLight" data-reveal-progress="10">Novedades & Anuncios</p>
+          <h2 id="news-title-render" class="video-reveal font-serif-luxury text-4xl text-white sm:text-5xl" data-reveal-progress="28"></h2>
+          <p id="news-text-render" class="video-reveal mx-auto max-w-2xl text-sm leading-relaxed text-gray-200" data-reveal-progress="48"></p>
+          <div id="news-media-render" class="video-reveal mt-7 hidden" data-reveal-progress="70"></div>
+        </div>
       </div>
     </section>
 
@@ -432,7 +462,7 @@
 
             <div class="mt-6 flex flex-col gap-3 sm:flex-row">
               <button id="add-box-button" type="button" onclick="toggleNewBoxOptions()" aria-expanded="false" aria-controls="new-box-options" class="gold-button flex-1 rounded-xl px-4 py-3 text-[10px] uppercase tracking-[0.2em] disabled:cursor-not-allowed disabled:opacity-40" disabled>Agregar otra caja</button>
-              <button type="button" onclick="openOrderCheckout()" class="flex-1 rounded-xl bg-[#F3E5AB] px-4 py-3 text-xs font-bold uppercase tracking-[0.12em] text-[#28200d] shadow-lg transition-colors hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F3E5AB]">Continuar con la compra</button>
+              <button type="button" onclick="openOrderCheckout()" class="glow-border-button gold-glow-button flex-1 rounded-xl px-4 py-3 text-xs font-bold uppercase tracking-[0.12em] text-goldLight shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold">Continuar con la compra</button>
             </div>
             <div id="new-box-options" class="mt-3 hidden rounded-xl border border-gold/30 bg-[#0f0f10] p-4" aria-label="Elegí el formato de la nueva caja">
               <p class="mb-3 text-xs text-gray-300">¿Qué formato querés agregar?</p>
@@ -463,6 +493,10 @@
       </div>
     </section>
   </main>
+
+  <button id="hero-audio-button" type="button" class="sound-toggle-button glow-border-button gold-glow-button" aria-label="Activar sonido de los videos" title="Activar sonido de los videos" hidden>
+    <i id="hero-audio-icon" class="fa-solid fa-volume-xmark text-gold text-xl" aria-hidden="true"></i>
+  </button>
 
   <footer class="border-t border-gold/20 bg-[#0B0B0C] py-8 relative">
     <div class="mx-auto mb-8 flex max-w-7xl flex-col items-center gap-3 px-4 text-center sm:px-6 lg:px-8">
@@ -519,6 +553,16 @@
       </ul>
       <p class="text-xs text-gray-500">El nombre y el ícono de Dulce y Feliz aparecerán junto a tus otras aplicaciones.</p>
     </div>
+  </dialog>
+
+  <dialog id="news-video-dialog" class="news-video-dialog" aria-labelledby="news-video-title">
+    <div class="mb-3 flex items-center justify-between gap-4">
+      <h2 id="news-video-title" class="font-serif-luxury text-2xl text-goldLight">Novedad de esta semana</h2>
+      <button id="news-video-close" type="button" aria-label="Cerrar video de novedades" class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/20 text-gray-300 transition-colors hover:bg-white/10">
+        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+      </button>
+    </div>
+    <video id="news-video-player" controls preload="metadata" playsinline aria-label="Video de novedades con sonido"></video>
   </dialog>
 
   <dialog id="flavor-detail-dialog" class="order-dialog flavor-detail-dialog">
@@ -750,19 +794,124 @@
     let deliveryCountdownTimer = null;
     let deliveryLoadVersion = 0;
     const heroVideo = document.getElementById('hero-video-tag');
+    const newsBackgroundVideo = document.getElementById('news-background-video');
     const heroAudioButton = document.getElementById('hero-audio-button');
-    heroVideo.addEventListener('volumechange', () => {
-      heroAudioButton.textContent = heroVideo.muted ? 'Activar sonido' : 'Silenciar video';
+    const heroAudioIcon = document.getElementById('hero-audio-icon');
+    const newsVideoDialog = document.getElementById('news-video-dialog');
+    const newsVideoPlayer = document.getElementById('news-video-player');
+    const heroRevealItems = document.querySelectorAll('#home [data-reveal-progress]');
+    const newsRevealItems = document.querySelectorAll('#novedades [data-reveal-progress]');
+    const BACKGROUND_CROSSFADE_MS = 160;
+    const BACKGROUND_CROSSFADE_SECONDS = BACKGROUND_CROSSFADE_MS / 1000;
+    let activeBackgroundVideo = heroVideo;
+    let backgroundTransitionInProgress = false;
+    let backgroundSoundEnabled = true;
+    let hasCompletedInitialBackgroundCycle = false;
+    const updateVideoReveals = (video, items) => {
+      if (!Number.isFinite(video.duration) || video.duration <= 0) return;
+      const progress = (video.currentTime / video.duration) * 100;
+      items.forEach(item => {
+        item.classList.toggle('is-visible', progress >= Number(item.dataset.revealProgress));
+      });
+    };
+    const updateSoundButton = () => {
+      const label = backgroundSoundEnabled ? 'Silenciar videos' : 'Activar sonido de los videos';
+      heroAudioButton.setAttribute('aria-label', label);
+      heroAudioButton.setAttribute('aria-pressed', String(backgroundSoundEnabled));
+      heroAudioButton.title = label;
+      heroAudioIcon.className = `fa-solid ${backgroundSoundEnabled ? 'fa-volume-high' : 'fa-volume-xmark'} text-gold text-xl`;
+    };
+    const playBackgroundVideo = video => {
+      video.muted = !backgroundSoundEnabled;
+      return video.play().catch(error => {
+        if (!backgroundSoundEnabled || hasCompletedInitialBackgroundCycle) throw error;
+        console.warn('El navegador bloqueó el sonido automático; los videos continuarán silenciados hasta activar el botón de sonido.', error);
+        backgroundSoundEnabled = false;
+        heroVideo.muted = true;
+        newsBackgroundVideo.muted = true;
+        updateSoundButton();
+        return video.play();
+      });
+    };
+    const startInitialBackgroundPlayback = () => {
+      playBackgroundVideo(heroVideo).catch(error => {
+        console.error('No se pudo iniciar el video del hero:', error);
+      });
+    };
+    const getRevealItems = video => video === heroVideo ? heroRevealItems : newsRevealItems;
+    const watchBackgroundFrames = video => {
+      if (video !== activeBackgroundVideo || typeof video.requestVideoFrameCallback !== 'function') return;
+      video.requestVideoFrameCallback(() => {
+        if (video !== activeBackgroundVideo) return;
+        updateVideoReveals(video, getRevealItems(video));
+        if (!startNextBackground(video)) watchBackgroundFrames(video);
+      });
+    };
+    const startNextBackground = video => {
+      if (video !== activeBackgroundVideo || backgroundTransitionInProgress) return false;
+      if (!Number.isFinite(video.duration)
+        || video.duration - video.currentTime > BACKGROUND_CROSSFADE_SECONDS) return false;
+
+      backgroundTransitionInProgress = true;
+      const nextVideo = video === heroVideo ? newsBackgroundVideo : heroVideo;
+      const completesInitialCycle = video === newsBackgroundVideo && !hasCompletedInitialBackgroundCycle;
+      if (completesInitialCycle) backgroundSoundEnabled = false;
+      nextVideo.currentTime = 0;
+      updateVideoReveals(nextVideo, getRevealItems(nextVideo));
+      playBackgroundVideo(nextVideo).then(() => {
+        activeBackgroundVideo = nextVideo;
+        backgroundTransitionInProgress = false;
+        nextVideo.classList.add('is-active');
+        window.setTimeout(() => {
+          video.classList.remove('is-active');
+          video.pause();
+          video.currentTime = 0;
+          updateVideoReveals(video, getRevealItems(video));
+          if (completesInitialCycle) {
+            hasCompletedInitialBackgroundCycle = true;
+            heroVideo.muted = true;
+            newsBackgroundVideo.muted = true;
+            heroAudioButton.hidden = false;
+            updateSoundButton();
+          }
+        }, BACKGROUND_CROSSFADE_MS);
+        watchBackgroundFrames(nextVideo);
+      }).catch(error => {
+        backgroundTransitionInProgress = false;
+        console.error('No se pudo continuar la secuencia de videos de fondo:', error);
+      });
+      return true;
+    };
+    [heroVideo, newsBackgroundVideo].forEach(video => {
+      const revealItems = getRevealItems(video);
+      video.addEventListener('timeupdate', () => {
+        updateVideoReveals(video, revealItems);
+        startNextBackground(video);
+      });
+      video.addEventListener('loadedmetadata', () => updateVideoReveals(video, revealItems));
+      video.addEventListener('playing', () => watchBackgroundFrames(video));
+      video.addEventListener('ended', () => startNextBackground(video));
     });
     heroAudioButton.addEventListener('click', () => {
-      heroVideo.muted = !heroVideo.muted;
-      if (!heroVideo.muted) {
-        heroVideo.play().catch(error => {
+      backgroundSoundEnabled = !backgroundSoundEnabled;
+      heroVideo.muted = !backgroundSoundEnabled;
+      newsBackgroundVideo.muted = !backgroundSoundEnabled;
+      updateSoundButton();
+      if (backgroundSoundEnabled) {
+        activeBackgroundVideo.play().catch(error => {
+          backgroundSoundEnabled = false;
           heroVideo.muted = true;
-          console.error('No se pudo reproducir el video con sonido:', error);
-          alert('No se pudo activar el sonido del video. Intentá nuevamente.');
+          newsBackgroundVideo.muted = true;
+          updateSoundButton();
+          console.error('No se pudo activar el sonido de los videos:', error);
+          alert('No se pudo activar el sonido. Intentá nuevamente.');
         });
       }
+    });
+    document.getElementById('news-video-close').addEventListener('click', () => newsVideoDialog.close());
+    newsVideoDialog.addEventListener('close', () => {
+      newsVideoPlayer.pause();
+      newsVideoPlayer.currentTime = 0;
     });
     async function loadPublicData() {
       try {
@@ -772,10 +921,12 @@
         if(appData.heroVideo) {
           const vSource = document.getElementById('hero-video-source');
           const vTag = document.getElementById('hero-video-tag');
-          if(vSource && vTag) {
+          if(vSource && vTag && vSource.getAttribute('src') !== appData.heroVideo) {
             vSource.src = appData.heroVideo;
             vTag.load();
-            vTag.play().catch(()=>{});
+            playBackgroundVideo(vTag).catch(error => {
+              console.error('No se pudo reproducir el video del hero configurado:', error);
+            });
           }
         }
 
@@ -799,12 +950,29 @@
             const mRender = document.getElementById('news-media-render');
             const isVid = ann.newsMedia.match(/\.(mp4|MP4|webm|mov)$/);
             if(isVid) {
-              const poster = ann.newsMedia === 'Videos/Scoob-Cookies.mp4'
-                ? ' poster="Videos/Scoob-Cookies-Poster.jpg"'
-                : '';
-              mRender.innerHTML = `<video src="${ann.newsMedia}"${poster} controls preload="metadata" playsinline class="w-full h-auto rounded-xl object-cover" aria-label="Video de novedades con sonido"></video>`;
+              newsVideoPlayer.src = ann.newsMedia;
+              if(ann.newsMedia === 'Videos/Scoob-Cookies.mp4') {
+                newsVideoPlayer.poster = 'Videos/Scoob-Cookies-Poster.jpg';
+              }
+              const videoButton = document.createElement('button');
+              videoButton.type = 'button';
+              videoButton.className = 'glow-border-button gold-glow-button inline-flex items-center gap-3 px-7 py-4 text-sm font-semibold tracking-wide text-goldLight transition-transform hover:scale-[1.03] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold';
+              videoButton.setAttribute('aria-haspopup', 'dialog');
+              videoButton.setAttribute('aria-controls', 'news-video-dialog');
+              videoButton.innerHTML = '<i class="fa-solid fa-play text-gold" aria-hidden="true"></i><span>Ver novedad de esta semana</span>';
+              videoButton.addEventListener('click', () => {
+                newsVideoDialog.showModal();
+                newsVideoPlayer.play().catch(error => {
+                  console.error('No se pudo reproducir el video de novedades:', error);
+                });
+              });
+              mRender.appendChild(videoButton);
             } else {
-              mRender.innerHTML = `<img src="${ann.newsMedia}" class="w-full h-auto rounded-xl object-cover" />`;
+              const newsImage = document.createElement('img');
+              newsImage.src = ann.newsMedia;
+              newsImage.alt = 'Imagen de novedades';
+              newsImage.className = 'mx-auto mt-5 max-h-[28rem] w-auto max-w-full rounded-xl object-contain shadow-2xl';
+              mRender.appendChild(newsImage);
             }
             mRender.classList.remove('hidden');
           }
@@ -841,9 +1009,9 @@
 
     function renderInstagram() {
       const igGallery = appData.instagramGallery || [
-        {media: 'Galeria de Galletas/Briga Nut.jpg', link: 'https://instagram.com/dulceyfelices'},
-        {media: 'Galeria de Galletas/Dubai Gold.jpg', link: 'https://instagram.com/dulceyfelices'},
-        {media: 'Cajas/Cajas Instagram.jpg', link: 'https://instagram.com/dulceyfelices'}
+        {media: 'Galeria de Galletas/Briga Nut.jfif', link: 'https://instagram.com/dulceyfelices'},
+        {media: 'Galeria de Galletas/Choco Pasión.jfif', link: 'https://instagram.com/dulceyfelices'},
+        {media: 'Galeria de Galletas/Red Velvet Deluxe.jfif', link: 'https://instagram.com/dulceyfelices'}
       ];
       const grid = document.getElementById('instagram-grid-container');
       grid.innerHTML = igGallery.map(item => `
@@ -1929,6 +2097,7 @@
       });
     }
 
+    startInitialBackgroundPlayback();
     registerPageVisit();
     loadPublicData();
   </script>

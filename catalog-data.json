@@ -4,7 +4,7 @@
     "whatsappOrders": 0
   },
   "packagingImage": "Cajas/Caja vacía para el armador.png",
-  "heroVideo": "Videos/Video Cookies Hero.mp4",
+  "heroVideo": "Videos/Video Hero.mp4",
   "announcements": {
     "newsActive": true,
     "newsTitle": "Nuevas Cookies de Estilo New York",
@@ -17,15 +17,15 @@
   },
   "instagramGallery": [
     {
-      "media": "Galeria de Galletas/Briga Nut.jpg",
+      "media": "Galeria de Galletas/Briga Nut.jfif",
       "link": "https://www.instagram.com/dulceyfelices/"
     },
     {
-      "media": "Galeria de Galletas/Dubai Gold.jpg",
+      "media": "Galeria de Galletas/Choco Pasión.jfif",
       "link": "https://www.instagram.com/dulceyfelices/"
     },
     {
-      "media": "Cajas/Cajas Instagram.jpg",
+      "media": "Galeria de Galletas/Red Velvet Deluxe.jfif",
       "link": "https://www.instagram.com/dulceyfelices/"
     }
   ],
