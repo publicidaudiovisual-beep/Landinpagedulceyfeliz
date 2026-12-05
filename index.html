@@ -821,7 +821,7 @@
     }
     const BACKGROUND_CROSSFADE_MS = 160;
     const BACKGROUND_CROSSFADE_SECONDS = BACKGROUND_CROSSFADE_MS / 1000;
-    const HERO_SCROLL_PAUSE_SECONDS = 0.8;
+    const HERO_SCROLL_PAUSE_SECONDS = 0;
     const NEWS_SCROLL_PAUSE_SECONDS = 1;
     let activeBackgroundVideo = heroVideo;
     let backgroundTransitionInProgress = false;
@@ -865,7 +865,7 @@
     const getRevealItems = video => video === heroVideo ? heroRevealItems : newsRevealItems;
     const pauseBackgroundForScroll = video => {
       const state = scrollPauseStates.get(video);
-      if (!state || video !== activeBackgroundVideo || state.waiting || backgroundTransitionInProgress
+      if (!state || state.pauseSeconds <= 0 || video !== activeBackgroundVideo || state.waiting || backgroundTransitionInProgress
         || state.resumed || video.paused || !Number.isFinite(video.duration)
         || video.duration - video.currentTime > state.pauseSeconds) return false;
       state.waiting = true;
@@ -877,6 +877,11 @@
       const state = scrollPauseStates.get(video);
       if (!state || !state.waiting) return;
       state.waiting = false;
+      if (video === heroVideo) {
+        state.resumed = true;
+        startNextBackground(video);
+        return;
+      }
       state.resumed = true;
       playBackgroundVideo(video).catch(error => {
         console.error('No se pudo reanudar el video de fondo después del scroll:', error);
@@ -894,6 +899,9 @@
     };
     const startNextBackground = video => {
       if (video !== activeBackgroundVideo || backgroundTransitionInProgress) return false;
+      const currentPauseState = scrollPauseStates.get(video);
+      if (video === heroVideo && (!video.ended || !currentPauseState
+        || currentPauseState.waiting || !currentPauseState.resumed)) return false;
       if (!Number.isFinite(video.duration)
         || video.duration - video.currentTime > BACKGROUND_CROSSFADE_SECONDS) return false;
 
@@ -901,7 +909,6 @@
       const nextVideo = video === heroVideo ? newsBackgroundVideo : heroVideo;
       const completesInitialCycle = video === newsBackgroundVideo && !hasCompletedInitialBackgroundCycle;
       if (completesInitialCycle) backgroundSoundEnabled = false;
-      const currentPauseState = scrollPauseStates.get(video);
       const nextPauseState = scrollPauseStates.get(nextVideo);
       if (currentPauseState) {
         currentPauseState.waiting = false;
@@ -945,7 +952,14 @@
       });
       video.addEventListener('loadedmetadata', () => updateVideoReveals(video, revealItems));
       video.addEventListener('playing', () => watchBackgroundFrames(video));
-      video.addEventListener('ended', () => startNextBackground(video));
+      video.addEventListener('ended', () => {
+        if (video !== heroVideo || video !== activeBackgroundVideo) {
+          startNextBackground(video);
+          return;
+        }
+        const state = scrollPauseStates.get(video);
+        if (state) state.waiting = true;
+      });
     });
     heroAudioButton.addEventListener('click', () => {
       backgroundSoundEnabled = !backgroundSoundEnabled;
