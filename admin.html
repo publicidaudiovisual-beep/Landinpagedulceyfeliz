@@ -376,8 +376,8 @@
         <div>
           <label class="block text-xs text-gray-300 mb-1">Línea *</label>
           <select id="prod-line" class="w-full rounded-xl border border-gold/30 bg-[#0B0B0C] px-3 py-2 text-sm text-white">
-            <option value="vip">VIP (Rellenas)</option>
-            <option value="clasica">Clásica / Sin Gluten</option>
+            <option value="vip">Línea VIP · versión con gluten</option>
+            <option value="sin-gluten">Línea VIP · versión sin gluten</option>
           </select>
         </div>
         <div>
@@ -407,12 +407,16 @@
       <div class="grid grid-cols-2 gap-4">
         <div>
           <label class="block text-xs text-gray-300 mb-1">Imagen Principal</label>
-          <input type="text" id="prod-img" class="w-full rounded-xl border border-gold/30 bg-[#0B0B0C] px-3 py-2 text-sm text-white" value="Galeria de Galletas/Briga Nut.jpg" />
+          <input type="text" id="prod-img" class="w-full rounded-xl border border-gold/30 bg-[#0B0B0C] px-3 py-2 text-sm text-white" value="" placeholder="Se cargará más tarde" />
         </div>
         <div>
           <label class="block text-xs text-gray-300 mb-1">Imagen Cenital (Armador)</label>
-          <input type="text" id="prod-img-cenital" class="w-full rounded-xl border border-gold/30 bg-[#0B0B0C] px-3 py-2 text-sm text-white" value="Galeria de Galletas/Nocciolle Supreme Cenital.png" />
+          <input type="text" id="prod-img-cenital" class="w-full rounded-xl border border-gold/30 bg-[#0B0B0C] px-3 py-2 text-sm text-white" value="" placeholder="Se cargará más tarde" />
         </div>
+      </div>
+      <div>
+        <label class="block text-xs text-gray-300 mb-1">Imagen Cenital (Panel de control)</label>
+        <input type="text" id="prod-img-panel" class="w-full rounded-xl border border-gold/30 bg-[#0B0B0C] px-3 py-2 text-sm text-white" value="" placeholder="Opcional" />
       </div>
       <div class="flex justify-end gap-3 pt-4">
         <button type="button" onclick="document.getElementById('product-modal').close()" class="px-4 py-2 rounded-xl border border-white/20 text-xs text-gray-300">Cancelar</button>
@@ -1449,6 +1453,8 @@
       tbody.innerHTML = products.map((p, idx) => {
         const stock = p.stockQuantity ?? 10;
         const cond = p.condition || '';
+        const image = p.imgPanel || p.imgCenital || p.img || '';
+        const lineLabel = p.line === 'sin-gluten' ? 'VIP · versión sin gluten' : 'VIP · versión con gluten';
         let condBadge = `<span class="text-gray-500">-</span>`;
         if(cond === 'nuevo') condBadge = `<span class="px-2 py-0.5 rounded text-[10px] uppercase font-bold bg-blue-950 text-blue-400 border border-blue-800">Nuevo</span>`;
         else if(cond === 'temporal') condBadge = `<span class="px-2 py-0.5 rounded text-[10px] uppercase font-bold bg-purple-950 text-purple-400 border border-purple-800">Temporal</span>`;
@@ -1468,10 +1474,10 @@
         return `
           <tr class="hover:bg-white/5 transition-colors">
             <td class="py-3 px-4 font-semibold text-white flex items-center gap-3">
-              <img src="${p.imgCenital || p.img}" class="w-10 h-10 object-contain rounded-lg bg-black/40 border border-gold/20" />
+              ${image ? `<img src="${image}" class="w-10 h-10 object-contain rounded-lg bg-black/40 border border-gold/20" alt="" />` : '<div class="w-10 h-10 rounded-lg bg-black/40 border border-dashed border-gold/20" aria-hidden="true"></div>'}
               ${p.name}
             </td>
-            <td class="py-3 px-4 uppercase text-xs tracking-wider text-goldLight">${p.line}</td>
+            <td class="py-3 px-4 text-xs tracking-wider text-goldLight">${lineLabel}</td>
             <td class="py-3 px-4">${condBadge}</td>
             <td class="py-3 px-4 font-serif-luxury text-lg text-white">$${p.price.toLocaleString('es-AR')}</td>
             <td class="py-3 px-4 font-bold text-white">${stock} u.</td>
@@ -1672,8 +1678,9 @@
       document.getElementById('prod-price').value = p.price;
       document.getElementById('prod-stock').value = p.stockQuantity ?? 10;
       document.getElementById('prod-ingredients').value = p.ingredients || p.desc;
-      document.getElementById('prod-img').value = p.img;
-      document.getElementById('prod-img-cenital').value = p.imgCenital;
+      document.getElementById('prod-img').value = p.img || '';
+      document.getElementById('prod-img-cenital').value = p.imgCenital || '';
+      document.getElementById('prod-img-panel').value = p.imgPanel || '';
       document.getElementById('modal-title').textContent = 'Editar Sabor';
       document.getElementById('product-modal').showModal();
     }
@@ -1692,7 +1699,8 @@
         ingredients: document.getElementById('prod-ingredients').value,
         desc: document.getElementById('prod-ingredients').value,
         img: document.getElementById('prod-img').value,
-        imgCenital: document.getElementById('prod-img-cenital').value
+        imgCenital: document.getElementById('prod-img-cenital').value,
+        imgPanel: document.getElementById('prod-img-panel').value
       };
 
       if (idx === '') {
