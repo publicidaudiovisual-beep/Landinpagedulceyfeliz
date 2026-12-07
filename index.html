@@ -116,11 +116,42 @@
       filter: drop-shadow(0 0 2px rgba(255, 244, 198, 0.95)) drop-shadow(0 0 8px rgba(212, 175, 55, 0.82)) drop-shadow(0 0 18px rgba(212, 175, 55, 0.48));
     }
     .hero-title-backdrop { position: relative; z-index: 0; display: block; width: fit-content; max-width: 100%; isolation: isolate; }
-    .hero-title-backdrop::before { position: absolute; z-index: -1; inset: 0 -0.12em; border-radius: 50%; background: rgba(0, 0, 0, 0.42); content: ''; filter: blur(14px); pointer-events: none; }
+    .hero-title-backdrop::before { position: absolute; z-index: -1; inset: 0 -0.12em; border-radius: 50%; background: rgba(0, 0, 0, 0.28); content: ''; filter: blur(10px); pointer-events: none; }
     .hero-title-main { display: block; margin-top: 0.75rem; font-family: 'Paytone One', sans-serif; font-size: clamp(1.6rem, 4.2vw, 3rem); line-height: 1.3; font-weight: 400; color: #fff; }
+    .hero-title-image {
+      display: block;
+      width: min(100%, 760px);
+      height: auto;
+      max-height: 22rem;
+      margin: 0 auto;
+      object-fit: contain;
+      filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.72));
+    }
+    .hero-title-spoon {
+      position: absolute;
+      z-index: 2;
+      width: 14.5%;
+      height: auto;
+      right: 1%;
+      top: -2%;
+      object-fit: contain;
+      transform: rotate(-5deg);
+      filter: drop-shadow(0 4px 5px rgba(0, 0, 0, 0.32));
+      pointer-events: none;
+    }
+    #home .hero-content { width: 100%; max-width: 64rem; margin-inline: auto; text-align: center; }
+    #home .hero-content > p,
+    #home .hero-content > h1,
+    #home .hero-content > div { margin-inline: auto; }
+    #home .hero-title-backdrop { margin-inline: auto; }
+    #home .hero-actions { justify-content: center; }
+    #home .hero-description { text-align: center; }
     @media (max-width: 767px) {
       .gold-hero-title { font-size: clamp(3rem, 10vw, 4rem); }
       .gold-hero-title .hero-title-word { display: block; }
+      .hero-title-image { width: min(100%, 38rem); max-height: 17rem; }
+      .hero-title-spoon { width: 15.5%; right: 0.5%; top: -1%; }
+      #home .hero-actions { gap: 1rem; }
     }
     .gold-button { background: linear-gradient(135deg, #D4AF37 0%, #AA771C 100%); color: #0B0B0C; font-weight: 700; transition: all .25s ease; }
     .gold-button:hover { transform: translateY(-1px); box-shadow: 0 15px 35px rgba(212, 175, 55, 0.18); }
@@ -316,20 +347,21 @@
       </video>
       <div class="hero-background-overlay" aria-hidden="true"></div>
       <div class="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div class="max-w-4xl space-y-6">
+        <div class="hero-content max-w-4xl space-y-6">
           <p class="video-reveal inline-block rounded-full border border-gold/40 bg-black/70 px-4 py-2 text-xs font-semibold tracking-wide text-goldLight" data-reveal-progress="8">La apertura de la tienda será el 8 de diciembre</p>
           <h1 class="pt-2 pb-2 text-white">
             <span class="video-reveal hero-title-backdrop" data-reveal-progress="20">
-              <span class="gold-hero-title"><span class="hero-title-word">Scoob</span> <span class="hero-title-word">Cookies</span></span>
+              <img class="hero-title-image" src="Videos/Titulo-Scoob-Cookies.png" alt="Scoob Cookies" />
+              <img class="hero-title-spoon" src="Videos/Scoob-Spoon.png" alt="" aria-hidden="true" />
             </span>
             <span class="video-reveal hero-title-main" data-reveal-progress="32">Galletas Cuchareables de Lujo</span>
           </h1>
 
-          <p class="video-reveal max-w-xl text-base sm:text-lg text-white font-medium drop-shadow-md pt-2 pb-4" data-reveal-progress="44">
+          <p class="hero-description video-reveal max-w-xl text-base sm:text-lg text-white font-medium drop-shadow-md pt-2 pb-4" data-reveal-progress="44">
             Cookies Premium en presentación estilizada con elegancia y personalización.
           </p>
 
-          <div class="flex flex-wrap items-center gap-6 pt-2">
+          <div class="hero-actions flex flex-wrap items-center gap-6 pt-2">
             <a href="#catalogo" class="video-reveal gold-button inline-flex items-center justify-center rounded-xl px-6 py-4 text-[11px] uppercase tracking-[0.22em]" data-reveal-progress="58">
               Ver galería
             </a>
