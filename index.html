@@ -225,7 +225,7 @@
 </head>
 <body>
   <div id="app-welcome-screen" role="status" aria-live="polite" aria-label="Bienvenidos a Dulce y Feliz" aria-hidden="true">
-    <video muted playsinline loop preload="none" aria-hidden="true"></video>
+    <video muted playsinline preload="none" aria-hidden="true"></video>
   </div>
   <script>
     document.documentElement.classList.add('video-sequence-enabled');
@@ -248,6 +248,7 @@
           window.setTimeout(() => {
             welcomeScreen.remove();
             document.documentElement.classList.remove('app-launching');
+            window.dispatchEvent(new Event('welcome-screen-dismissed'));
           }, 450);
         }, remainingDisplayTime);
       };
@@ -310,7 +311,7 @@
 
   <main>
     <section id="home" class="hero-section relative isolate overflow-hidden bg-[#0B0B0C] flex items-center py-20 lg:py-28">
-      <video id="hero-video-tag" class="hero-background-video is-active" playsinline preload="none">
+      <video id="hero-video-tag" class="hero-background-video" playsinline preload="none">
         <source id="hero-video-source" src="Videos/Hero.mp4" type="video/mp4" />
       </video>
       <div class="hero-background-overlay" aria-hidden="true"></div>
@@ -349,7 +350,7 @@
 
     <!-- NOVEDADES SECTION -->
     <section id="novedades" class="hero-section relative isolate flex items-center justify-center overflow-hidden border-b border-gold/20 bg-[#0B0B0C] py-20 hidden lg:py-28">
-      <video id="news-background-video" class="hero-background-video" playsinline preload="auto" aria-hidden="true">
+      <video id="news-background-video" class="hero-background-video" playsinline preload="none" aria-hidden="true">
         <source src="Videos/Video Fondo Novedades.mp4" type="video/mp4" />
       </video>
       <div class="hero-background-overlay" aria-hidden="true"></div>
@@ -375,7 +376,7 @@
 
     <!-- PACKAGING -->
     <section id="packaging" class="hero-section packaging-video-pending relative isolate flex items-center justify-center overflow-hidden border-b border-gold/20 bg-[#0B0B0C] py-20">
-      <video id="packaging-background-video" class="hero-background-video packaging-background-video is-active" muted playsinline preload="auto" aria-hidden="true">
+      <video id="packaging-background-video" class="hero-background-video packaging-background-video" muted playsinline preload="none" aria-hidden="true">
         <source src="Videos/Regalo.mp4" type="video/mp4" />
       </video>
       <div class="relative z-10 mx-auto w-full max-w-5xl px-4 text-center sm:px-6 lg:px-8">
@@ -520,7 +521,7 @@
   <footer class="border-t border-gold/20 bg-[#0B0B0C] py-8 relative">
     <div class="mx-auto mb-8 flex max-w-7xl flex-col items-center gap-3 px-4 text-center sm:px-6 lg:px-8">
       <img src="/Logos/logo-footer-mobile.webp" alt="Dulce y Feliz - Repostería artesanal" class="mx-auto block h-auto w-full max-w-md object-contain sm:hidden" />
-      <video class="footer-desktop-video mx-auto hidden h-auto w-full max-w-3xl object-contain sm:block" autoplay muted loop playsinline preload="metadata" poster="/Logos/logo-footer-desktop.webp" aria-label="Logo animado de Dulce y Feliz">
+      <video class="footer-desktop-video mx-auto hidden h-auto w-full max-w-3xl object-contain sm:block" muted playsinline preload="none" poster="/Logos/logo-footer-desktop.webp" aria-label="Logo animado de Dulce y Feliz">
         <source src="/Logos/logo-footer-desktop.mp4" type="video/mp4" media="(min-width: 640px) and (prefers-reduced-motion: no-preference)" />
       </video>
       <img src="/Logos/logo-footer-desktop.webp" alt="Dulce y Feliz - Repostería artesanal" class="footer-desktop-static mx-auto hidden h-auto w-full max-w-3xl object-contain" />
@@ -581,7 +582,7 @@
         <i class="fa-solid fa-xmark" aria-hidden="true"></i>
       </button>
     </div>
-    <video id="news-video-player" controls preload="metadata" playsinline aria-label="Video de novedades con sonido"></video>
+    <video id="news-video-player" controls preload="none" playsinline aria-label="Video de novedades con sonido"></video>
   </dialog>
 
   <dialog id="packaging-video-dialog" class="news-video-dialog" aria-labelledby="packaging-video-title">
@@ -590,7 +591,7 @@
         <i class="fa-solid fa-xmark" aria-hidden="true"></i>
       </button>
     </div>
-    <video id="packaging-video-player" controls preload="metadata" playsinline aria-label="Video de Presentación Exclusiva"></video>
+    <video id="packaging-video-player" controls preload="none" playsinline aria-label="Video de Presentación Exclusiva"></video>
     <h2 id="packaging-video-title" class="mt-5 font-serif-luxury text-2xl text-goldLight">Descubrí nuestros sabores</h2>
     <p id="packaging-video-text" class="mt-2 text-sm leading-relaxed text-gray-300"></p>
   </dialog>
@@ -835,45 +836,15 @@
     const packagingVideoPlayer = document.getElementById('packaging-video-player');
     const packagingSection = document.getElementById('packaging');
     const revealPackagingContent = () => packagingSection.classList.remove('packaging-video-pending');
-    const completePackagingBackgroundVideo = () => {
-      revealPackagingContent();
-      if (hasCompletedInitialBackgroundCycle && !hasManuallySetBackgroundSound) {
-        backgroundSoundEnabled = false;
-        packagingBackgroundVideo.muted = true;
-        updateSoundButton();
-      }
-    };
-    let hasManuallySetBackgroundSound = false;
-    let hasStartedPackagingBackgroundVideo = false;
-    packagingBackgroundVideo.addEventListener('ended', completePackagingBackgroundVideo, { once: true });
-    packagingBackgroundVideo.addEventListener('error', () => {
-      console.error('No se pudo cargar el video de Presentación Exclusiva.');
-      revealPackagingContent();
-    }, { once: true });
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      revealPackagingContent();
-    }
     const heroRevealItems = document.querySelectorAll('#home [data-reveal-progress]');
     const newsRevealItems = document.querySelectorAll('#novedades [data-reveal-progress]');
-    const pageFooter = document.querySelector('footer');
-    if (pageFooter && 'IntersectionObserver' in window) {
-      const soundButtonFooterObserver = new IntersectionObserver(([entry]) => {
-        heroAudioButton.classList.toggle('is-hidden-at-footer', entry.isIntersecting);
-      });
-      soundButtonFooterObserver.observe(pageFooter);
-    }
-    const BACKGROUND_CROSSFADE_MS = 160;
-    const BACKGROUND_CROSSFADE_SECONDS = BACKGROUND_CROSSFADE_MS / 1000;
-    const HERO_SCROLL_PAUSE_SECONDS = 0;
-    const NEWS_SCROLL_PAUSE_SECONDS = 1;
-    let activeBackgroundVideo = heroVideo;
-    let backgroundTransitionInProgress = false;
+    const managedVideos = new Map();
+    const VIDEO_VISIBILITY_THRESHOLD = 0.15;
     let backgroundSoundEnabled = true;
-    let hasCompletedInitialBackgroundCycle = false;
-    const scrollPauseStates = new Map([
-      [heroVideo, { pauseSeconds: HERO_SCROLL_PAUSE_SECONDS, waiting: false, resumed: false }],
-      [newsBackgroundVideo, { pauseSeconds: NEWS_SCROLL_PAUSE_SECONDS, waiting: false, resumed: false }]
-    ]);
+    let hasManuallySetBackgroundSound = false;
+    let activeManagedVideo = null;
+    let managedVideoObserver = null;
+    let managedVideoEntryOrder = 0;
     const updateVideoReveals = (video, items) => {
       if (!Number.isFinite(video.duration) || video.duration <= 0) return;
       const progress = (video.currentTime / video.duration) * 100;
@@ -882,200 +853,202 @@
       });
     };
     const updateSoundButton = () => {
+      const activeVideoRecord = managedVideos.get(activeManagedVideo);
+      const canToggleSound = activeVideoRecord && activeVideoRecord.hasSound
+        && !activeManagedVideo.paused && !activeManagedVideo.ended;
       const label = backgroundSoundEnabled ? 'Silenciar videos' : 'Activar sonido de los videos';
       heroAudioButton.setAttribute('aria-label', label);
       heroAudioButton.setAttribute('aria-pressed', String(backgroundSoundEnabled));
       heroAudioButton.title = label;
       heroAudioIcon.className = `fa-solid ${backgroundSoundEnabled ? 'fa-volume-high' : 'fa-volume-xmark'} text-gold text-xl`;
+      heroAudioButton.hidden = !canToggleSound;
     };
-    const playBackgroundVideo = video => {
-      video.muted = !backgroundSoundEnabled;
-      return video.play().catch(error => {
-        if (!backgroundSoundEnabled || hasManuallySetBackgroundSound) throw error;
-        console.warn('El navegador bloqueó el sonido automático; los videos continuarán silenciados hasta activar el botón de sonido.', error);
-        backgroundSoundEnabled = false;
-        [heroVideo, newsBackgroundVideo, packagingBackgroundVideo].forEach(backgroundVideo => {
-          backgroundVideo.muted = true;
-        });
-        updateSoundButton();
-        return video.play();
-      });
+    const getViewportIntersectionRatio = element => {
+      const bounds = element.getBoundingClientRect();
+      const area = bounds.width * bounds.height;
+      if (!area) return 0;
+      const width = Math.max(0, Math.min(bounds.right, window.innerWidth) - Math.max(bounds.left, 0));
+      const height = Math.max(0, Math.min(bounds.bottom, window.innerHeight) - Math.max(bounds.top, 0));
+      return (width * height) / area;
     };
-    const startPackagingBackgroundVideo = () => {
-      if (packagingBackgroundVideo.ended) return;
-      if (!hasStartedPackagingBackgroundVideo) {
-        hasStartedPackagingBackgroundVideo = true;
-        if (!hasManuallySetBackgroundSound) {
-          backgroundSoundEnabled = true;
-          updateSoundButton();
+    const canPlayManagedVideo = record => !document.hidden
+      && !document.documentElement.classList.contains('app-launching')
+      && !newsVideoDialog.open
+      && !packagingVideoDialog.open;
+    const stopManagedVideo = (video, reset) => {
+      const record = managedVideos.get(video);
+      video.pause();
+      if (reset) {
+        video.currentTime = 0;
+        video.classList.remove('is-active');
+        if (record) {
+          updateVideoReveals(video, record.revealItems);
+          if (record.onLeave) record.onLeave();
         }
       }
-      playBackgroundVideo(packagingBackgroundVideo).catch(error => {
+      if (activeManagedVideo === video) activeManagedVideo = null;
+      updateSoundButton();
+    };
+    const reportManagedVideoError = (video, error) => {
+      if (error.name === 'AbortError') return;
+      const record = managedVideos.get(video);
+      if (!record || record.failed) return;
+      record.failed = true;
+      stopManagedVideo(video, false);
+      video.classList.remove('is-active');
+      console.error(`No se pudo reproducir el video ${video.currentSrc || video.src}:`, error);
+      if (record.onError) record.onError(error);
+      else if (record.revealItems.length) record.revealItems.forEach(item => item.classList.add('is-visible'));
+    };
+    const playManagedVideo = video => {
+      const record = managedVideos.get(video);
+      if (!record || !record.visible || !canPlayManagedVideo(record) || record.failed || video.ended) return;
+      if (activeManagedVideo && activeManagedVideo !== video) return;
+      activeManagedVideo = video;
+      video.classList.add('is-active');
+      video.muted = record.hasSound ? !backgroundSoundEnabled : true;
+      const soundWasEnabled = record.hasSound && backgroundSoundEnabled;
+      updateSoundButton();
+      video.play().catch(error => {
         if (error.name === 'AbortError') return;
-        console.error('No se pudo reproducir el video de Presentación Exclusiva:', error);
-        revealPackagingContent();
-      });
-    };
-    const syncPackagingBackgroundPlayback = isVisible => {
-      if (isVisible) {
-        startPackagingBackgroundVideo();
-      } else {
-        packagingBackgroundVideo.pause();
-      }
-    };
-    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      if ('IntersectionObserver' in window) {
-        const packagingVideoObserver = new IntersectionObserver(([entry]) => {
-          syncPackagingBackgroundPlayback(entry.intersectionRatio >= 0.15);
-        }, { threshold: [0, 0.15] });
-        packagingVideoObserver.observe(packagingSection);
-      } else {
-        const checkPackagingVisibility = () => {
-          const bounds = packagingSection.getBoundingClientRect();
-          syncPackagingBackgroundPlayback(bounds.bottom > 0 && bounds.top < window.innerHeight);
-        };
-        window.addEventListener('scroll', checkPackagingVisibility, { passive: true });
-        window.addEventListener('resize', checkPackagingVisibility);
-        checkPackagingVisibility();
-      }
-    }
-    const startInitialBackgroundPlayback = () => {
-      playBackgroundVideo(heroVideo).catch(error => {
-        console.error('No se pudo iniciar el video del hero:', error);
-      });
-    };
-    const getRevealItems = video => video === heroVideo ? heroRevealItems : newsRevealItems;
-    const pauseBackgroundForScroll = video => {
-      const state = scrollPauseStates.get(video);
-      if (!state || state.pauseSeconds <= 0 || video !== activeBackgroundVideo || state.waiting || backgroundTransitionInProgress
-        || state.resumed || video.paused || !Number.isFinite(video.duration)
-        || video.duration - video.currentTime > state.pauseSeconds) return false;
-      state.waiting = true;
-      video.pause();
-      return true;
-    };
-    const resumeBackgroundOnScroll = () => {
-      const video = activeBackgroundVideo;
-      const state = scrollPauseStates.get(video);
-      if (!state || !state.waiting) return;
-      state.waiting = false;
-      if (video === heroVideo) {
-        state.resumed = true;
-        startNextBackground(video);
-        return;
-      }
-      state.resumed = true;
-      playBackgroundVideo(video).catch(error => {
-        console.error('No se pudo reanudar el video de fondo después del scroll:', error);
-      });
-    };
-    window.addEventListener('scroll', resumeBackgroundOnScroll, { passive: true });
-    const watchBackgroundFrames = video => {
-      if (video !== activeBackgroundVideo || typeof video.requestVideoFrameCallback !== 'function') return;
-      video.requestVideoFrameCallback(() => {
-        if (video !== activeBackgroundVideo) return;
-        updateVideoReveals(video, getRevealItems(video));
-        if (pauseBackgroundForScroll(video)) return;
-        if (!startNextBackground(video)) watchBackgroundFrames(video);
-      });
-    };
-    const startNextBackground = video => {
-      if (video !== activeBackgroundVideo || backgroundTransitionInProgress) return false;
-      const currentPauseState = scrollPauseStates.get(video);
-      if (video === heroVideo && (!video.ended || !currentPauseState
-        || currentPauseState.waiting || !currentPauseState.resumed)) return false;
-      if (!Number.isFinite(video.duration)
-        || video.duration - video.currentTime > BACKGROUND_CROSSFADE_SECONDS) return false;
-
-      backgroundTransitionInProgress = true;
-      const nextVideo = video === heroVideo ? newsBackgroundVideo : heroVideo;
-      const completesInitialCycle = video === newsBackgroundVideo && !hasCompletedInitialBackgroundCycle;
-      if (completesInitialCycle && (packagingBackgroundVideo.paused || packagingBackgroundVideo.ended)) {
-        backgroundSoundEnabled = false;
-      }
-      const nextPauseState = scrollPauseStates.get(nextVideo);
-      if (currentPauseState) {
-        currentPauseState.waiting = false;
-        currentPauseState.resumed = false;
-      }
-      if (nextPauseState) {
-        nextPauseState.waiting = false;
-        nextPauseState.resumed = false;
-      }
-      nextVideo.currentTime = 0;
-      updateVideoReveals(nextVideo, getRevealItems(nextVideo));
-      playBackgroundVideo(nextVideo).then(() => {
-        activeBackgroundVideo = nextVideo;
-        backgroundTransitionInProgress = false;
-        nextVideo.classList.add('is-active');
-        window.setTimeout(() => {
-          video.classList.remove('is-active');
-          video.pause();
-          video.currentTime = 0;
-          updateVideoReveals(video, getRevealItems(video));
-          if (completesInitialCycle) {
-            hasCompletedInitialBackgroundCycle = true;
-            heroVideo.muted = true;
-            newsBackgroundVideo.muted = true;
-            if (packagingBackgroundVideo.paused || packagingBackgroundVideo.ended) {
-              packagingBackgroundVideo.muted = true;
-            }
-            heroAudioButton.hidden = false;
-            updateSoundButton();
-          }
-        }, BACKGROUND_CROSSFADE_MS);
-        watchBackgroundFrames(nextVideo);
-      }).catch(error => {
-        backgroundTransitionInProgress = false;
-        console.error('No se pudo continuar la secuencia de videos de fondo:', error);
-      });
-      return true;
-    };
-    [heroVideo, newsBackgroundVideo].forEach(video => {
-      const revealItems = getRevealItems(video);
-      video.addEventListener('timeupdate', () => {
-        updateVideoReveals(video, revealItems);
-        if (!pauseBackgroundForScroll(video)) startNextBackground(video);
-      });
-      video.addEventListener('loadedmetadata', () => updateVideoReveals(video, revealItems));
-      video.addEventListener('playing', () => watchBackgroundFrames(video));
-      video.addEventListener('ended', () => {
-        if (video !== heroVideo || video !== activeBackgroundVideo) {
-          startNextBackground(video);
+        if (soundWasEnabled && !hasManuallySetBackgroundSound) {
+          console.warn('El navegador bloqueó el sonido automático; los videos continuarán silenciados hasta activar el botón de sonido.', error);
+          backgroundSoundEnabled = false;
+          managedVideos.forEach(candidate => {
+            if (candidate.hasSound) candidate.video.muted = true;
+          });
+          updateSoundButton();
+          video.play().catch(retryError => reportManagedVideoError(video, retryError));
           return;
         }
-        const state = scrollPauseStates.get(video);
-        if (state) state.waiting = true;
+        reportManagedVideoError(video, error);
       });
-    });
+    };
+    const syncManagedVideoVisibility = () => {
+      managedVideos.forEach((record, video) => {
+        const ratio = getViewportIntersectionRatio(record.target);
+        const isVisible = ratio >= VIDEO_VISIBILITY_THRESHOLD;
+        if (record.visible && !isVisible) stopManagedVideo(video, true);
+        if (!record.visible && isVisible) {
+          record.failed = false;
+          record.entryOrder = ++managedVideoEntryOrder;
+        }
+        record.visible = isVisible;
+        record.ratio = ratio;
+      });
+
+      if (activeManagedVideo) {
+        const activeRecord = managedVideos.get(activeManagedVideo);
+        if (!activeRecord.visible || !canPlayManagedVideo(activeRecord)) {
+          stopManagedVideo(activeManagedVideo, false);
+        }
+      }
+      if (!activeManagedVideo) {
+        const nextRecord = Array.from(managedVideos.values())
+          .filter(record => record.visible && !record.failed && !record.video.ended && canPlayManagedVideo(record))
+          .sort((left, right) => right.ratio - left.ratio || right.entryOrder - left.entryOrder)[0];
+        if (nextRecord) playManagedVideo(nextRecord.video);
+      }
+      updateSoundButton();
+    };
+    const registerManagedVideo = (video, options) => {
+      const record = {
+        video,
+        target: options.target || video,
+        hasSound: !!options.hasSound,
+        revealItems: options.revealItems || [],
+        onLeave: options.onLeave || null,
+        onEnded: options.onEnded || null,
+        onError: options.onError || null,
+        visible: false,
+        ratio: 0,
+        entryOrder: 0,
+        failed: false
+      };
+      managedVideos.set(video, record);
+      video.preload = 'none';
+      video.loop = false;
+      video.addEventListener('timeupdate', () => updateVideoReveals(video, record.revealItems));
+      video.addEventListener('loadedmetadata', () => updateVideoReveals(video, record.revealItems));
+      video.addEventListener('ended', () => {
+        if (record.onEnded) record.onEnded();
+        updateSoundButton();
+      });
+      video.addEventListener('playing', updateSoundButton);
+      video.addEventListener('pause', updateSoundButton);
+      video.addEventListener('error', () => {
+        reportManagedVideoError(video, new Error('No se pudo cargar el recurso de video.'));
+      });
+      if (managedVideoObserver) managedVideoObserver.observe(record.target);
+    };
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) {
+      revealPackagingContent();
+    } else {
+      if ('IntersectionObserver' in window) {
+        managedVideoObserver = new IntersectionObserver(syncManagedVideoVisibility, {
+          threshold: [0, VIDEO_VISIBILITY_THRESHOLD]
+        });
+      } else {
+        window.addEventListener('scroll', syncManagedVideoVisibility, { passive: true });
+        window.addEventListener('resize', syncManagedVideoVisibility);
+      }
+      registerManagedVideo(heroVideo, {
+        target: document.getElementById('home'),
+        hasSound: true,
+        revealItems: heroRevealItems
+      });
+      registerManagedVideo(newsBackgroundVideo, {
+        target: document.getElementById('novedades'),
+        hasSound: true,
+        revealItems: newsRevealItems
+      });
+      registerManagedVideo(packagingBackgroundVideo, {
+        target: packagingSection,
+        hasSound: true,
+        onLeave: () => packagingSection.classList.add('packaging-video-pending'),
+        onEnded: revealPackagingContent,
+        onError: revealPackagingContent
+      });
+      const footerVideo = document.querySelector('.footer-desktop-video');
+      if (footerVideo) registerManagedVideo(footerVideo, {});
+      if (!managedVideoObserver) syncManagedVideoVisibility();
+    }
     heroAudioButton.addEventListener('click', () => {
       backgroundSoundEnabled = !backgroundSoundEnabled;
       hasManuallySetBackgroundSound = true;
-      heroVideo.muted = !backgroundSoundEnabled;
-      newsBackgroundVideo.muted = !backgroundSoundEnabled;
-      packagingBackgroundVideo.muted = !backgroundSoundEnabled;
+      managedVideos.forEach(record => {
+        if (record.hasSound) record.video.muted = !backgroundSoundEnabled;
+      });
       updateSoundButton();
-      if (backgroundSoundEnabled) {
-        const currentBackgroundVideo = !packagingBackgroundVideo.paused && !packagingBackgroundVideo.ended
-          ? packagingBackgroundVideo
-          : activeBackgroundVideo;
-        currentBackgroundVideo.play().catch(error => {
-          backgroundSoundEnabled = false;
-          [heroVideo, newsBackgroundVideo, packagingBackgroundVideo].forEach(backgroundVideo => {
-            backgroundVideo.muted = true;
-          });
-          updateSoundButton();
-          console.error('No se pudo activar el sonido de los videos:', error);
-          alert('No se pudo activar el sonido. Intentá nuevamente.');
-        });
+    });
+    const resumeVisibleManagedVideo = () => syncManagedVideoVisibility();
+    const pauseActiveManagedVideo = () => {
+      if (activeManagedVideo) stopManagedVideo(activeManagedVideo, false);
+    };
+    window.addEventListener('welcome-screen-dismissed', resumeVisibleManagedVideo);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        pauseActiveManagedVideo();
+        newsVideoPlayer.pause();
+        packagingVideoPlayer.pause();
+      } else {
+        if (newsVideoDialog.open) {
+          newsVideoPlayer.play().catch(error => console.error('No se pudo reanudar el video de novedades:', error));
+        } else if (packagingVideoDialog.open) {
+          packagingVideoPlayer.play().catch(error => console.error('No se pudo reanudar el video de presentación:', error));
+        }
+        resumeVisibleManagedVideo();
       }
     });
     document.getElementById('news-video-close').addEventListener('click', () => newsVideoDialog.close());
     newsVideoDialog.addEventListener('close', () => {
       newsVideoPlayer.pause();
       newsVideoPlayer.currentTime = 0;
+      resumeVisibleManagedVideo();
     });
     document.getElementById('pkg-video-open').addEventListener('click', () => {
+      pauseActiveManagedVideo();
       packagingVideoDialog.showModal();
       packagingVideoPlayer.play().catch(error => {
         console.error('No se pudo reproducir el video de sabores:', error);
@@ -1085,6 +1058,7 @@
     packagingVideoDialog.addEventListener('close', () => {
       packagingVideoPlayer.pause();
       packagingVideoPlayer.currentTime = 0;
+      resumeVisibleManagedVideo();
     });
     async function loadPublicData() {
       try {
@@ -1096,11 +1070,10 @@
           const vSource = document.getElementById('hero-video-source');
           const vTag = document.getElementById('hero-video-tag');
           if(vSource && vTag && vSource.getAttribute('src') !== configuredHeroVideo) {
+            if (activeManagedVideo === vTag) stopManagedVideo(vTag, false);
             vSource.src = configuredHeroVideo;
             vTag.load();
-            playBackgroundVideo(vTag).catch(error => {
-              console.error('No se pudo reproducir el video del hero configurado:', error);
-            });
+            syncManagedVideoVisibility();
           }
         }
 
@@ -1137,6 +1110,7 @@
               videoButton.setAttribute('aria-controls', 'news-video-dialog');
               videoButton.innerHTML = '<i class="fa-solid fa-play text-gold" aria-hidden="true"></i><span>Ver novedad de esta semana</span>';
               videoButton.addEventListener('click', () => {
+                pauseActiveManagedVideo();
                 newsVideoDialog.showModal();
                 newsVideoPlayer.play().catch(error => {
                   console.error('No se pudo reproducir el video de novedades:', error);
@@ -1161,7 +1135,13 @@
             const mRender = document.getElementById('offer-media-render');
             const isVid = ann.offerMedia.match(/\.(mp4|MP4|webm|mov)$/);
             if(isVid) {
-              mRender.innerHTML = `<video src="${ann.offerMedia}" autoplay muted loop playsinline class="w-full h-auto rounded-xl object-cover"></video>`;
+              const offerVideo = document.createElement('video');
+              offerVideo.src = ann.offerMedia;
+              offerVideo.muted = true;
+              offerVideo.playsInline = true;
+              offerVideo.className = 'w-full h-auto rounded-xl object-cover';
+              mRender.replaceChildren(offerVideo);
+              if (!prefersReducedMotion) registerManagedVideo(offerVideo, {});
             } else {
               mRender.innerHTML = `<img src="${ann.offerMedia}" class="w-full h-auto rounded-xl object-cover" />`;
             }
@@ -2289,7 +2269,6 @@
       });
     }
 
-    startInitialBackgroundPlayback();
     registerPageVisit();
     loadPublicData();
   </script>
