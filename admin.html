@@ -236,8 +236,16 @@
           <textarea id="input-pkg-text" rows="2" class="w-full rounded-xl border border-gold/30 bg-[#121214] px-4 py-2.5 text-sm text-white" placeholder="Descripción de la caja de lujo..."></textarea>
         </div>
         <div>
-          <label class="block text-xs text-gray-300 mb-1">Archivo Multimedia (Imagen o Video .jpg / .png / .mp4)</label>
-          <input type="text" id="input-pkg-media" class="w-full rounded-xl border border-gold/30 bg-[#121214] px-4 py-2.5 text-sm text-white" placeholder="Ej. Caja modelo.jpg" />
+          <label class="block text-xs text-gray-300 mb-1">Video para la ventana (.mp4 / .webm / .mov)</label>
+          <input type="text" id="input-pkg-media" class="w-full rounded-xl border border-gold/30 bg-[#121214] px-4 py-2.5 text-sm text-white" placeholder="Ej. Videos/Sabores.mp4" />
+        </div>
+        <div>
+          <label class="block text-xs text-gray-300 mb-1">Título debajo del video</label>
+          <input type="text" id="input-pkg-video-title" class="w-full rounded-xl border border-gold/30 bg-[#121214] px-4 py-2.5 text-sm text-white" placeholder="Ej. Descubrí nuestros sabores" />
+        </div>
+        <div>
+          <label class="block text-xs text-gray-300 mb-1">Texto debajo del video</label>
+          <textarea id="input-pkg-video-text" rows="2" class="w-full rounded-xl border border-gold/30 bg-[#121214] px-4 py-2.5 text-sm text-white" placeholder="Escribí una descripción para acompañar el video..."></textarea>
         </div>
         <button onclick="savePackagingConfig()" class="gold-button rounded-xl px-5 py-2 text-xs uppercase tracking-wider">Guardar Presentación</button>
       </section>
@@ -1395,10 +1403,12 @@
         : 'No disponible';
 
       document.getElementById('input-hero-video').value = adminData.heroVideo || 'Videos/Hero.mp4';
-      const pkg = adminData.packagingConfig || { title: 'Nuestra Caja de Lujo', text: 'Una presentación alargada y refinada diseñada para albergar perfectamente 4 galletas de autor con detalles dorados.', media: 'Cajas/Cajas Instagram.jpg' };
+      const pkg = adminData.packagingConfig || { title: 'Nuestra Caja de Lujo', text: 'Una presentación alargada y refinada diseñada para albergar perfectamente 4 galletas de autor con detalles dorados.', media: 'Videos/Sabores.mp4', videoTitle: 'Descubrí nuestros sabores' };
       document.getElementById('input-pkg-title').value = pkg.title || '';
       document.getElementById('input-pkg-text').value = pkg.text || '';
       document.getElementById('input-pkg-media').value = pkg.media || '';
+      document.getElementById('input-pkg-video-title').value = pkg.videoTitle || '';
+      document.getElementById('input-pkg-video-text').value = pkg.videoText || '';
       document.getElementById('admin-product-count').textContent = (adminData.products || []).length;
 
       const ann = adminData.announcements || {};
@@ -1624,7 +1634,9 @@
       adminData.packagingConfig = {
         title: document.getElementById('input-pkg-title').value.trim(),
         text: document.getElementById('input-pkg-text').value.trim(),
-        media: document.getElementById('input-pkg-media').value.trim()
+        media: document.getElementById('input-pkg-media').value.trim(),
+        videoTitle: document.getElementById('input-pkg-video-title').value.trim(),
+        videoText: document.getElementById('input-pkg-video-text').value.trim()
       };
       await persistAdminData();
     }

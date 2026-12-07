@@ -84,6 +84,15 @@
     .news-video-dialog { width: min(64rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); padding: 1rem; color: #F2F2F2; background: #121214; border: 1px solid rgba(212,175,55,0.45); border-radius: 1rem; box-shadow: 0 24px 80px rgba(0,0,0,0.65); }
     .news-video-dialog::backdrop { background: rgba(0,0,0,0.78); backdrop-filter: blur(4px); }
     .news-video-dialog video { display: block; width: 100%; max-height: calc(100dvh - 8rem); margin: 0 auto; object-fit: contain; }
+    #packaging-video-dialog video { max-height: min(52vh, calc(100dvh - 16rem)); }
+    #packaging.packaging-video-pending .packaging-reveal { visibility: hidden; opacity: 0; transform: translateY(1.25rem); }
+    #packaging .packaging-reveal { transition: opacity .7s ease, transform .7s ease; }
+    #packaging .packaging-background-video { z-index: 0; }
+    #packaging #pkg-text-render { width: fit-content; max-width: min(42rem, 100%); padding: 0.8rem 1.25rem; border-radius: 0.75rem; background: rgba(0,0,0,0.76); backdrop-filter: blur(2px); }
+    @media (prefers-reduced-motion: reduce) {
+      #packaging.packaging-video-pending .packaging-reveal { visibility: visible; opacity: 1; transform: none; }
+      #packaging .packaging-reveal { transition: none; }
+    }
     @keyframes glow-button-sweep { to { --glow-button-angle: 360deg; } }
     @keyframes glow-button-pulse { to { box-shadow: 0 0 30px var(--glow-shadow); } }
     @media (prefers-reduced-motion: reduce) {
@@ -365,20 +374,19 @@
     </section>
 
     <!-- PACKAGING -->
-    <section id="packaging" class="border-b border-gold/20 bg-[#121214] py-20">
-      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div class="mx-auto max-w-3xl text-center">
+    <section id="packaging" class="hero-section packaging-video-pending relative isolate flex items-center justify-center overflow-hidden border-b border-gold/20 bg-[#0B0B0C] py-20">
+      <video id="packaging-background-video" class="hero-background-video packaging-background-video is-active" muted playsinline preload="auto" aria-hidden="true">
+        <source src="Videos/Regalo.mp4" type="video/mp4" />
+      </video>
+      <div class="relative z-10 mx-auto w-full max-w-5xl px-4 text-center sm:px-6 lg:px-8">
+        <div class="space-y-5">
           <p class="text-[11px] uppercase tracking-[0.3em] text-goldLight">Presentación Exclusiva</p>
-          <h2 id="pkg-title-render" class="mt-3 font-serif-luxury text-4xl text-white sm:text-5xl">Nuestra Caja de Lujo</h2>
-          <p id="pkg-text-render" class="mt-4 text-gray-300">Una presentación alargada y refinada diseñada para albergar perfectamente 4 galletas de autor con detalles dorados.</p>
-        </div>
-        <div class="mt-12 max-w-2xl mx-auto rounded-[2rem] border border-gold/30 bg-[#17171A] p-6 shadow-2xl">
-          <div id="pkg-media-render" class="overflow-hidden rounded-[1.5rem] border border-gold/25">
-            <img id="packaging-img-render" src="Cajas/Cajas Instagram.jpg" alt="Caja Dulce y Feliz" class="h-80 w-full object-cover" />
-          </div>
-          <div class="mt-6 text-center">
-            <h3 class="font-serif-luxury text-3xl text-white">Caja Alargada de 4 Unidades</h3>
-            <p class="mt-2 text-sm text-gray-300">Personalizada con el nombre que elijas para regalar o disfrutar.</p>
+          <div class="packaging-reveal">
+            <h2 id="pkg-title-render" class="font-serif-luxury text-4xl text-white sm:text-5xl">Nuestra Caja de Lujo</h2>
+            <p id="pkg-text-render" class="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-gray-200">Una presentación alargada y refinada diseñada para albergar perfectamente 4 galletas de autor con detalles dorados.</p>
+            <button id="pkg-video-open" type="button" aria-haspopup="dialog" aria-controls="packaging-video-dialog" hidden class="glow-border-button gold-glow-button mt-7 inline-flex items-center gap-3 px-7 py-4 text-sm font-semibold tracking-wide text-goldLight transition-transform hover:scale-[1.03] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold">
+              <i class="fa-solid fa-play text-gold" aria-hidden="true"></i><span>Ver más</span>
+            </button>
           </div>
         </div>
       </div>
@@ -574,6 +582,17 @@
       </button>
     </div>
     <video id="news-video-player" controls preload="metadata" playsinline aria-label="Video de novedades con sonido"></video>
+  </dialog>
+
+  <dialog id="packaging-video-dialog" class="news-video-dialog" aria-labelledby="packaging-video-title">
+    <div class="mb-3 flex justify-end">
+      <button id="packaging-video-close" type="button" aria-label="Cerrar video de sabores" class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/20 text-gray-300 transition-colors hover:bg-white/10">
+        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+      </button>
+    </div>
+    <video id="packaging-video-player" controls preload="metadata" playsinline aria-label="Video de Presentación Exclusiva"></video>
+    <h2 id="packaging-video-title" class="mt-5 font-serif-luxury text-2xl text-goldLight">Descubrí nuestros sabores</h2>
+    <p id="packaging-video-text" class="mt-2 text-sm leading-relaxed text-gray-300"></p>
   </dialog>
 
   <dialog id="flavor-detail-dialog" class="order-dialog flavor-detail-dialog">
@@ -807,10 +826,33 @@
     let deliveryLoadVersion = 0;
     const heroVideo = document.getElementById('hero-video-tag');
     const newsBackgroundVideo = document.getElementById('news-background-video');
+    const packagingBackgroundVideo = document.getElementById('packaging-background-video');
     const heroAudioButton = document.getElementById('hero-audio-button');
     const heroAudioIcon = document.getElementById('hero-audio-icon');
     const newsVideoDialog = document.getElementById('news-video-dialog');
     const newsVideoPlayer = document.getElementById('news-video-player');
+    const packagingVideoDialog = document.getElementById('packaging-video-dialog');
+    const packagingVideoPlayer = document.getElementById('packaging-video-player');
+    const packagingSection = document.getElementById('packaging');
+    const revealPackagingContent = () => packagingSection.classList.remove('packaging-video-pending');
+    const completePackagingBackgroundVideo = () => {
+      revealPackagingContent();
+      if (hasCompletedInitialBackgroundCycle && !hasManuallySetBackgroundSound) {
+        backgroundSoundEnabled = false;
+        packagingBackgroundVideo.muted = true;
+        updateSoundButton();
+      }
+    };
+    let hasManuallySetBackgroundSound = false;
+    let hasStartedPackagingBackgroundVideo = false;
+    packagingBackgroundVideo.addEventListener('ended', completePackagingBackgroundVideo, { once: true });
+    packagingBackgroundVideo.addEventListener('error', () => {
+      console.error('No se pudo cargar el video de Presentación Exclusiva.');
+      revealPackagingContent();
+    }, { once: true });
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      revealPackagingContent();
+    }
     const heroRevealItems = document.querySelectorAll('#home [data-reveal-progress]');
     const newsRevealItems = document.querySelectorAll('#novedades [data-reveal-progress]');
     const pageFooter = document.querySelector('footer');
@@ -849,15 +891,54 @@
     const playBackgroundVideo = video => {
       video.muted = !backgroundSoundEnabled;
       return video.play().catch(error => {
-        if (!backgroundSoundEnabled || hasCompletedInitialBackgroundCycle) throw error;
+        if (!backgroundSoundEnabled || hasManuallySetBackgroundSound) throw error;
         console.warn('El navegador bloqueó el sonido automático; los videos continuarán silenciados hasta activar el botón de sonido.', error);
         backgroundSoundEnabled = false;
-        heroVideo.muted = true;
-        newsBackgroundVideo.muted = true;
+        [heroVideo, newsBackgroundVideo, packagingBackgroundVideo].forEach(backgroundVideo => {
+          backgroundVideo.muted = true;
+        });
         updateSoundButton();
         return video.play();
       });
     };
+    const startPackagingBackgroundVideo = () => {
+      if (packagingBackgroundVideo.ended) return;
+      if (!hasStartedPackagingBackgroundVideo) {
+        hasStartedPackagingBackgroundVideo = true;
+        if (!hasManuallySetBackgroundSound) {
+          backgroundSoundEnabled = true;
+          updateSoundButton();
+        }
+      }
+      playBackgroundVideo(packagingBackgroundVideo).catch(error => {
+        if (error.name === 'AbortError') return;
+        console.error('No se pudo reproducir el video de Presentación Exclusiva:', error);
+        revealPackagingContent();
+      });
+    };
+    const syncPackagingBackgroundPlayback = isVisible => {
+      if (isVisible) {
+        startPackagingBackgroundVideo();
+      } else {
+        packagingBackgroundVideo.pause();
+      }
+    };
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      if ('IntersectionObserver' in window) {
+        const packagingVideoObserver = new IntersectionObserver(([entry]) => {
+          syncPackagingBackgroundPlayback(entry.intersectionRatio >= 0.15);
+        }, { threshold: [0, 0.15] });
+        packagingVideoObserver.observe(packagingSection);
+      } else {
+        const checkPackagingVisibility = () => {
+          const bounds = packagingSection.getBoundingClientRect();
+          syncPackagingBackgroundPlayback(bounds.bottom > 0 && bounds.top < window.innerHeight);
+        };
+        window.addEventListener('scroll', checkPackagingVisibility, { passive: true });
+        window.addEventListener('resize', checkPackagingVisibility);
+        checkPackagingVisibility();
+      }
+    }
     const startInitialBackgroundPlayback = () => {
       playBackgroundVideo(heroVideo).catch(error => {
         console.error('No se pudo iniciar el video del hero:', error);
@@ -909,7 +990,9 @@
       backgroundTransitionInProgress = true;
       const nextVideo = video === heroVideo ? newsBackgroundVideo : heroVideo;
       const completesInitialCycle = video === newsBackgroundVideo && !hasCompletedInitialBackgroundCycle;
-      if (completesInitialCycle) backgroundSoundEnabled = false;
+      if (completesInitialCycle && (packagingBackgroundVideo.paused || packagingBackgroundVideo.ended)) {
+        backgroundSoundEnabled = false;
+      }
       const nextPauseState = scrollPauseStates.get(nextVideo);
       if (currentPauseState) {
         currentPauseState.waiting = false;
@@ -934,6 +1017,9 @@
             hasCompletedInitialBackgroundCycle = true;
             heroVideo.muted = true;
             newsBackgroundVideo.muted = true;
+            if (packagingBackgroundVideo.paused || packagingBackgroundVideo.ended) {
+              packagingBackgroundVideo.muted = true;
+            }
             heroAudioButton.hidden = false;
             updateSoundButton();
           }
@@ -964,14 +1050,20 @@
     });
     heroAudioButton.addEventListener('click', () => {
       backgroundSoundEnabled = !backgroundSoundEnabled;
+      hasManuallySetBackgroundSound = true;
       heroVideo.muted = !backgroundSoundEnabled;
       newsBackgroundVideo.muted = !backgroundSoundEnabled;
+      packagingBackgroundVideo.muted = !backgroundSoundEnabled;
       updateSoundButton();
       if (backgroundSoundEnabled) {
-        activeBackgroundVideo.play().catch(error => {
+        const currentBackgroundVideo = !packagingBackgroundVideo.paused && !packagingBackgroundVideo.ended
+          ? packagingBackgroundVideo
+          : activeBackgroundVideo;
+        currentBackgroundVideo.play().catch(error => {
           backgroundSoundEnabled = false;
-          heroVideo.muted = true;
-          newsBackgroundVideo.muted = true;
+          [heroVideo, newsBackgroundVideo, packagingBackgroundVideo].forEach(backgroundVideo => {
+            backgroundVideo.muted = true;
+          });
           updateSoundButton();
           console.error('No se pudo activar el sonido de los videos:', error);
           alert('No se pudo activar el sonido. Intentá nuevamente.');
@@ -982,6 +1074,17 @@
     newsVideoDialog.addEventListener('close', () => {
       newsVideoPlayer.pause();
       newsVideoPlayer.currentTime = 0;
+    });
+    document.getElementById('pkg-video-open').addEventListener('click', () => {
+      packagingVideoDialog.showModal();
+      packagingVideoPlayer.play().catch(error => {
+        console.error('No se pudo reproducir el video de sabores:', error);
+      });
+    });
+    document.getElementById('packaging-video-close').addEventListener('click', () => packagingVideoDialog.close());
+    packagingVideoDialog.addEventListener('close', () => {
+      packagingVideoPlayer.pause();
+      packagingVideoPlayer.currentTime = 0;
     });
     async function loadPublicData() {
       try {
@@ -1004,14 +1107,16 @@
         const pkg = appData.packagingConfig || {};
         if(pkg.title) document.getElementById('pkg-title-render').textContent = pkg.title;
         if(pkg.text) document.getElementById('pkg-text-render').textContent = pkg.text;
-        if(pkg.media) {
-          const mRender = document.getElementById('pkg-media-render');
-          if(pkg.media.endsWith('.mp4') || pkg.media.endsWith('.MP4') || pkg.media.endsWith('.webm') || pkg.media.endsWith('.mov')) {
-            mRender.innerHTML = `<video src="${pkg.media}" autoplay muted loop playsinline class="h-80 w-full object-cover"></video>`;
-          } else {
-            mRender.innerHTML = `<img src="${pkg.media}" alt="Presentación Exclusiva" class="h-80 w-full object-cover" />`;
-          }
+        const packagingVideoOpenButton = document.getElementById('pkg-video-open');
+        if(pkg.media && /\.(mp4|webm|mov)$/i.test(pkg.media)) {
+          packagingVideoPlayer.src = pkg.media;
+          packagingVideoPlayer.load();
+          packagingVideoOpenButton.hidden = false;
+        } else if(pkg.media) {
+          console.error('El archivo multimedia de Presentación Exclusiva debe ser un video (.mp4, .webm o .mov).');
         }
+        if(pkg.videoTitle) document.getElementById('packaging-video-title').textContent = pkg.videoTitle;
+        if(pkg.videoText) document.getElementById('packaging-video-text').textContent = pkg.videoText;
 
         const ann = appData.announcements || {};
         if(ann.newsActive && ann.newsTitle) {
