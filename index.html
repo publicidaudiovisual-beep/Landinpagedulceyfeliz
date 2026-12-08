@@ -61,6 +61,7 @@
     .hero-section { min-height: min(880px, calc(100vh - 5rem)); }
     .hero-background-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; opacity: 0; transition: opacity 160ms linear; }
     .hero-background-video.is-active { opacity: 1; }
+    #novedades .hero-background-video { transition-duration: 30ms; }
     .sound-toggle-button.glow-border-button { position: fixed; left: 1.25rem; bottom: max(1.25rem, env(safe-area-inset-bottom)); z-index: 60; display: flex; width: 3.5rem; height: 3.5rem; align-items: center; justify-content: center; padding: 0; border-radius: 9999px; color: #F3E5AB; cursor: pointer; transition: opacity 0.2s ease, visibility 0.2s ease; }
     .sound-toggle-button[hidden] { display: none; }
     .sound-toggle-button.is-hidden-at-footer { opacity: 0; visibility: hidden; pointer-events: none; }
@@ -343,7 +344,7 @@
   <main>
     <section id="home" class="hero-section relative isolate overflow-hidden bg-[#0B0B0C] flex items-center py-20 lg:py-28">
       <video id="hero-video-tag" class="hero-background-video" playsinline preload="none">
-        <source id="hero-video-source" src="Videos/Hero Nuevo.mp4" type="video/mp4" />
+        <source id="hero-video-source" src="Videos/Hero Nuevo sin subtitulos.mp4" type="video/mp4" />
       </video>
       <div class="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
         <div class="hero-content max-w-4xl space-y-6">
@@ -870,6 +871,7 @@
     const newsRevealItems = document.querySelectorAll('#novedades [data-reveal-progress]');
     const managedVideos = new Map();
     const VIDEO_VISIBILITY_THRESHOLD = 0.15;
+    const NEWS_VIDEO_VISIBILITY_THRESHOLD = 0.01;
     let backgroundSoundEnabled = true;
     let hasManuallySetBackgroundSound = false;
     let activeManagedVideo = null;
@@ -959,7 +961,7 @@
     const syncManagedVideoVisibility = () => {
       managedVideos.forEach((record, video) => {
         const ratio = getViewportIntersectionRatio(record.target);
-        const isVisible = ratio >= VIDEO_VISIBILITY_THRESHOLD;
+        const isVisible = ratio >= record.visibilityThreshold;
         if (record.visible && !isVisible) stopManagedVideo(video, true);
         if (!record.visible && isVisible) {
           record.failed = false;
@@ -991,6 +993,7 @@
         hasSound: !!options.hasSound,
         revealItems: options.revealItems || [],
         preserveEndedFrame: !!options.preserveEndedFrame,
+        visibilityThreshold: options.visibilityThreshold || VIDEO_VISIBILITY_THRESHOLD,
         onLeave: options.onLeave || null,
         onEnded: options.onEnded || null,
         onError: options.onError || null,
@@ -1000,7 +1003,7 @@
         failed: false
       };
       managedVideos.set(video, record);
-      video.preload = 'none';
+      video.preload = options.preload || 'none';
       video.loop = false;
       video.addEventListener('timeupdate', () => updateVideoReveals(video, record.revealItems));
       video.addEventListener('loadedmetadata', () => updateVideoReveals(video, record.revealItems));
@@ -1021,7 +1024,7 @@
     } else {
       if ('IntersectionObserver' in window) {
         managedVideoObserver = new IntersectionObserver(syncManagedVideoVisibility, {
-          threshold: [0, VIDEO_VISIBILITY_THRESHOLD]
+          threshold: [0, NEWS_VIDEO_VISIBILITY_THRESHOLD, VIDEO_VISIBILITY_THRESHOLD]
         });
       } else {
         window.addEventListener('scroll', syncManagedVideoVisibility, { passive: true });
@@ -1036,6 +1039,8 @@
       registerManagedVideo(newsBackgroundVideo, {
         target: document.getElementById('novedades'),
         hasSound: true,
+        preload: 'auto',
+        visibilityThreshold: NEWS_VIDEO_VISIBILITY_THRESHOLD,
         revealItems: newsRevealItems
       });
       registerManagedVideo(packagingBackgroundVideo, {
