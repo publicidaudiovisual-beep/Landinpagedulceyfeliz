@@ -11,6 +11,7 @@
   <link rel="icon" type="image/png" href="/Iconos/icon-192-v4.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="/Iconos/icon-180-v4.png" />
   <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="preload" as="image" href="Videos/Novedades-Fondo-Poster.jpg" fetchpriority="low" />
   <script>
     const appLaunchedAsInstalled = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
     const shouldShowWelcomeScreen = appLaunchedAsInstalled && !window.matchMedia('(max-width: 767px)').matches;
@@ -61,6 +62,7 @@
     .hero-section { min-height: min(880px, calc(100vh - 5rem)); }
     .hero-background-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; opacity: 0; transition: opacity 160ms linear; }
     .hero-background-video.is-active { opacity: 1; }
+    #novedades { background-image: url('Videos/Novedades-Fondo-Poster.jpg'); background-position: center; background-size: cover; }
     #novedades .hero-background-video { transition-duration: 30ms; }
     .sound-toggle-button.glow-border-button { position: fixed; left: 1.25rem; bottom: max(1.25rem, env(safe-area-inset-bottom)); z-index: 60; display: flex; width: 3.5rem; height: 3.5rem; align-items: center; justify-content: center; padding: 0; border-radius: 9999px; color: #F3E5AB; cursor: pointer; transition: opacity 0.2s ease, visibility 0.2s ease; }
     .sound-toggle-button[hidden] { display: none; }
@@ -71,6 +73,7 @@
     .video-sequence-enabled .video-reveal.is-visible { opacity: 1; transform: translateY(0); }
     @media (prefers-reduced-motion: reduce) {
       .hero-background-video { transition: none; }
+      #novedades .hero-background-video { opacity: 1; }
       .video-sequence-enabled .video-reveal { opacity: 1; transform: none; transition: none; }
     }
     @property --glow-button-angle {
@@ -348,7 +351,7 @@
       </video>
       <div class="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
         <div class="hero-content max-w-4xl space-y-6">
-          <p class="video-reveal inline-block rounded-full border border-gold/40 bg-black/70 px-4 py-2 text-xs font-semibold tracking-wide text-goldLight" data-reveal-progress="8">La apertura de la tienda será el 8 de diciembre</p>
+          <p class="video-reveal inline-block rounded-full border border-gold/40 bg-black/70 px-4 py-2 text-xs font-semibold tracking-wide text-goldLight" data-reveal-progress="8">La apertura de la tienda será el 12 de diciembre</p>
           <h1 class="pt-2 pb-2 text-white">
             <span class="video-reveal hero-title-backdrop" data-reveal-progress="20">
               <img class="hero-title-image" src="Videos/Titulo-Scoob-Cookies.png" alt="Scoob Cookies" />
@@ -382,7 +385,7 @@
 
     <!-- NOVEDADES SECTION -->
     <section id="novedades" class="hero-section relative isolate flex items-center justify-center overflow-hidden border-b border-gold/20 bg-[#0B0B0C] py-20 hidden lg:py-28">
-      <video id="news-background-video" class="hero-background-video" playsinline preload="none" aria-hidden="true">
+      <video id="news-background-video" class="hero-background-video" playsinline preload="none" poster="Videos/Novedades-Fondo-Poster.jpg" aria-hidden="true">
         <source src="Videos/Video Fondo Novedades.mp4" type="video/mp4" />
       </video>
       <div class="relative z-10 mx-auto max-w-5xl px-4 text-center sm:px-6 lg:px-8">
@@ -871,7 +874,7 @@
     const newsRevealItems = document.querySelectorAll('#novedades [data-reveal-progress]');
     const managedVideos = new Map();
     const VIDEO_VISIBILITY_THRESHOLD = 0.15;
-    const NEWS_VIDEO_VISIBILITY_THRESHOLD = 0.01;
+    const NEWS_VIDEO_VISIBILITY_THRESHOLD = 0.001;
     let backgroundSoundEnabled = true;
     let hasManuallySetBackgroundSound = false;
     let activeManagedVideo = null;
@@ -1041,7 +1044,11 @@
         hasSound: true,
         preload: 'auto',
         visibilityThreshold: NEWS_VIDEO_VISIBILITY_THRESHOLD,
-        revealItems: newsRevealItems
+        revealItems: newsRevealItems,
+        onError: () => {
+          newsBackgroundVideo.classList.add('is-active');
+          newsRevealItems.forEach(item => item.classList.add('is-visible'));
+        }
       });
       registerManagedVideo(packagingBackgroundVideo, {
         target: packagingSection,
