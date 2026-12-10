@@ -4,6 +4,8 @@ El panel guarda los cambios de productos, stock, presentación, anuncios y galer
 
 ## Configuración en Vercel
 
+El panel no se enlaza desde la tienda y `admin.html` indica a los buscadores que no lo indexen. Esto reduce su visibilidad, pero no oculta ni bloquea la URL: cualquier persona que la conozca puede abrir la pantalla de acceso. Las operaciones administrativas siguen protegidas por `ADMIN_PASSWORD` en las API. Para restringir también la carga de la página, configura autenticación o una lista de acceso en el hosting.
+
 En **Project Settings → Environment Variables**, agrega estas variables para **Production**:
 
 | Variable | Valor |
