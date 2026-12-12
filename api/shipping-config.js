@@ -2,7 +2,9 @@ const crypto = require('node:crypto');
 const { readShippingConfig, saveShippingConfig, validateShippingConfig, companyAvailability, collectionSchedule, argentinaDate } = require('../lib/shipping-config');
 
 function respond(res, status, payload) {
-  res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
+  res.setHeader('Pragma', 'no-cache');
+  res.setHeader('Expires', '0');
   return res.status(status).json(payload);
 }
 

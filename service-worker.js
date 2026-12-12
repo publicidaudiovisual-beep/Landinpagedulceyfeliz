@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dulce-feliz-app-assets-v7';
+const CACHE_NAME = 'dulce-feliz-app-assets-v8';
 const APP_ASSETS = new Set([
   '/manifest.webmanifest',
   '/Logos/Logo%20Dulce%20y%20Feliz%20Logo%20Nuevo.png',

@@ -706,6 +706,7 @@
         const result = await response.json();
         if (!response.ok) throw new Error(result.error || 'No se pudo guardar la configuración de envíos.');
         status.textContent = 'Empresas, tarifas y disponibilidad guardadas.';
+        await loadShippingCompanies();
       } catch (error) {
         status.textContent = error.message || 'No se pudo guardar la configuración de envíos.';
         console.error('Error al guardar empresas de envío:', error);

@@ -5,7 +5,7 @@ const { validateShippingConfig, companyAvailability, collectionSchedule } = requ
 
 function response() {
   return {
-    setHeader() {},
+    setHeader(name, value) { this.headers = { ...(this.headers || {}), [name]: value }; },
     status(code) { this.statusCode = code; return this; },
     json(body) { this.body = body; return this; }
   };
@@ -41,8 +41,13 @@ test('las tarifas se guardan solo desde el panel y las empresas pausadas no son 
     const command = JSON.parse(options.body);
     if (command[0] === 'SET') { stored = command[2]; return { ok: true, json: async () => ({ result: 'OK' }) }; }
     if (command[0] === 'EVAL') {
-      if (migrated || (stored || '') !== command[5]) return { ok: true, json: async () => ({ result: 0 }) };
-      stored = command[6]; migrated = true;
+      if (command[6] !== undefined) {
+        if (migrated || (stored || '') !== command[5]) return { ok: true, json: async () => ({ result: 0 }) };
+        stored = command[6];
+      } else {
+        stored = command[5];
+      }
+      migrated = true;
       return { ok: true, json: async () => ({ result: 1 }) };
     }
     return { ok: true, json: async () => ({ result: command[1].includes('cabify-solo-moto-v1') ? (migrated ? '1' : null) : stored }) };
@@ -55,6 +60,9 @@ test('las tarifas se guardan solo desde el panel y las empresas pausadas no son 
   const paused = { ...company, id: '00000000-0000-4000-8000-000000000003', enabled: false };
   let res = response();
   await handler({ method: 'GET', headers: {} }, res);
+  assert.equal(res.headers['Cache-Control'], 'no-store, no-cache, must-revalidate, max-age=0');
+  assert.equal(res.headers.Pragma, 'no-cache');
+  assert.equal(res.headers.Expires, '0');
   assert.equal(res.body.zones.length, 4);
   assert.equal(res.body.companies.length, 3);
   assert.equal(res.body.companies[0].name, 'Vima');
@@ -79,6 +87,7 @@ test('las tarifas se guardan solo desde el panel y las empresas pausadas no son 
   assert.equal(res.statusCode, 200);
   res = response();
   await handler({ method: 'GET', headers: {} }, res);
+  assert.equal(res.body.companies.length, 1);
   assert.equal(res.body.companies[0].name, company.name);
   assert.deepEqual(res.body.companies[0].workDays, [1, 2, 3, 4, 5, 6]);
   assert.equal(res.body.companies[0].collectionDate, collectionSchedule(company).collectionDate);
@@ -208,6 +217,65 @@ test('sin días guardados trabaja de lunes a sábado y después del sábado pasa
   assert.equal(companyAvailability(company, new Date('2026-11-15T14:00:00Z')).reason, 'Día no laborable');
   assert.equal(collectionSchedule(company, new Date('2026-11-14T15:00:00Z')).collectionDate, '2026-11-16');
   assert.equal(companyAvailability({ ...company, workDays: [0] }, new Date('2026-11-15T14:00:00Z')).reason, '');
+});
+
+test('una empresa nueva habilitada se guarda y aparece públicamente', async t => {
+  const previous = {
+    fetch: global.fetch,
+    url: process.env.UPSTASH_REDIS_REST_URL,
+    token: process.env.UPSTASH_REDIS_REST_TOKEN,
+    password: process.env.ADMIN_PASSWORD
+  };
+  Object.assign(process.env, {
+    UPSTASH_REDIS_REST_URL: 'https://redis.example.test',
+    UPSTASH_REDIS_REST_TOKEN: 'test',
+    ADMIN_PASSWORD: 'clave-de-prueba-larga'
+  });
+  t.after(() => {
+    global.fetch = previous.fetch;
+    for (const [name, value] of Object.entries({
+      UPSTASH_REDIS_REST_URL: previous.url,
+      UPSTASH_REDIS_REST_TOKEN: previous.token,
+      ADMIN_PASSWORD: previous.password
+    })) {
+      if (value === undefined) delete process.env[name];
+      else process.env[name] = value;
+    }
+  });
+  let stored = null;
+  let migrated = '1';
+  global.fetch = async (url, options) => {
+    const command = JSON.parse(options.body);
+    if (command[0] === 'SET') { stored = command[2]; return { ok: true, json: async () => ({ result: 'OK' }) }; }
+    if (command[0] === 'EVAL') {
+      stored = command[5];
+      migrated = '1';
+      return { ok: true, json: async () => ({ result: 1 }) };
+    }
+    return { ok: true, json: async () => ({
+      result: command[1].includes('cabify-solo-moto-v1') ? migrated : stored
+    }) };
+  };
+  const zone = { id: '00000000-0000-4000-8000-000000000001', name: 'CABA', localities: ['CABA'] };
+  const company = {
+    id: '00000000-0000-4000-8000-000000000099',
+    name: 'Empresa Nueva',
+    enabled: true,
+    workDays: [1, 2, 3, 4, 5, 6],
+    rates: [{ zoneId: zone.id, priceCents: 123400 }]
+  };
+  let res = response();
+  await handler({
+    method: 'POST',
+    headers: { authorization: 'Bearer clave-de-prueba-larga' },
+    body: { zones: [zone], companies: [company] }
+  }, res);
+  assert.equal(res.statusCode, 200);
+  res = response();
+  await handler({ method: 'GET', headers: {} }, res);
+  assert.equal(res.body.companies.length, 1);
+  assert.equal(res.body.companies[0].name, 'Empresa Nueva');
+  assert.equal(res.body.companies[0].rates[0].priceCents, 123400);
 });
 
 test('se rechazan días y cierres inválidos sin romper configuraciones anteriores', () => {

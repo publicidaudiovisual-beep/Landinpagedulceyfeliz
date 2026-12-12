@@ -1922,7 +1922,10 @@
       deliveryConfig = null;
       updatePrivateFields();
       try {
-        const response = await fetch('./api/shipping-config', { cache: 'no-store' });
+        const response = await fetch(`./api/shipping-config?t=${Date.now()}`, {
+          cache: 'no-store',
+          headers: { 'Cache-Control': 'no-cache', 'Pragma': 'no-cache' }
+        });
         const data = await response.json();
         if (!response.ok || !Array.isArray(data.companies) || !Array.isArray(data.zones)
           || !Number.isFinite(Date.parse(data.serverTime)) || !Number.isFinite(Date.parse(data.nextDayAt))
@@ -1954,6 +1957,7 @@
     }
 
     async function openShippingDialog() {
+      privateDeliveryConfirmed = false;
       if (shippingMethodSelect.value === 'Retiro Take Away en Villa Dominico') {
         document.getElementById('pickup-dialog').showModal();
       } else if (shippingMethodSelect.value === 'Coordinar envío por WhatsApp') {
