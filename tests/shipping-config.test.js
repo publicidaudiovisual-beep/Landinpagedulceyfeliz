@@ -57,7 +57,8 @@ test('las tarifas se guardan solo desde el panel y las empresas pausadas no son 
     id: '00000000-0000-4000-8000-000000000001', name: 'Vima', enabled: true,
     rates: [{ zoneId: zone.id, priceCents: 871200 }]
   };
-  const paused = { ...company, id: '00000000-0000-4000-8000-000000000003', enabled: false };
+  const paused = { ...company, id: '00000000-0000-4000-8000-000000000003', enabled: false,
+    closure: { reason: 'unexpected', start: '', end: '' } };
   let res = response();
   await handler({ method: 'GET', headers: {} }, res);
   assert.equal(res.headers['Cache-Control'], 'no-store, no-cache, must-revalidate, max-age=0');
@@ -285,6 +286,7 @@ test('se rechazan días y cierres inválidos sin romper configuraciones anterior
   const valid = candidate => validateShippingConfig({ zones: [zone], companies: [candidate] });
   assert.equal(valid(company), true);
   assert.equal(valid({ ...company, workDays: [1, 1] }), false);
+  assert.equal(valid({ ...company, enabled: false, closure: { reason: 'unexpected', start: '', end: '' } }), true);
   assert.equal(valid({ ...company, closure: { reason: 'holiday', start: '2026-02-30', end: '2026-03-01' } }), false);
   assert.equal(valid({ ...company, closure: { reason: 'holiday', start: '2026-11-10', end: '2026-11-09' } }), false);
   assert.equal(valid({ ...company, closure: { reason: 'unexpected', start: '2026-11-09', end: '2026-11-10' } }), true);

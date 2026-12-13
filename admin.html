@@ -692,7 +692,7 @@
         status.textContent = 'Primero cargá la configuración de envíos.';
         return;
       }
-      if (shippingCompanies.some(company => company.closure
+      if (shippingCompanies.some(company => company.enabled && company.closure
         && (!company.closure.start || !company.closure.end || company.closure.start > company.closure.end))) {
         status.textContent = 'Indicá fechas de inicio y fin válidas para cada cierre excepcional.';
         return;
