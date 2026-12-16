@@ -155,7 +155,7 @@
       "line": "sin-gluten",
       "condition": "",
       "price": 1000,
-      "stockQuantity": 13,
+      "stockQuantity": 12,
       "ingredients": "Premezcla sin gluten, harina de maní, manteca, azúcar blanca y rubia, huevo, yema, leche en polvo, vainilla, polvo de hornear, sal, bicarbonato, gotas de chocolate y nueces picadas. Relleno de dulce de leche repostero 20 g.",
       "desc": "Premezcla sin gluten, harina de maní, manteca, azúcar blanca y rubia, huevo, yema, leche en polvo, vainilla, polvo de hornear, sal, bicarbonato, gotas de chocolate y nueces picadas. Relleno de dulce de leche repostero 20 g.",
       "img": "Galeria de Galletas/Choco Nut.jpg",
@@ -290,7 +290,8 @@
     "1b55fe38-87a8-4e77-8667-4b454d4f1d77",
     "6b993ff6-e22d-4cdd-9873-a80b171cbf3e",
     "7c8db2b4-31ed-4085-b376-aefdb05daac4",
-    "2874f685-6415-483c-9d18-01c381734b63"
+    "2874f685-6415-483c-9d18-01c381734b63",
+    "094161f5-5693-473b-bdea-80a1a22537e9"
   ],
   "processedSales": {
     "9e108f09-42f5-4bb5-9a77-7efc24e8fb92": [
@@ -413,6 +414,12 @@
       {
         "productId": "cookiechocfrutilla",
         "quantity": 2
+      }
+    ],
+    "094161f5-5693-473b-bdea-80a1a22537e9": [
+      {
+        "productId": "choconut",
+        "quantity": 1
       }
     ]
   }
