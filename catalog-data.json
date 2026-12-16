@@ -36,7 +36,7 @@
       "line": "vip",
       "condition": "nuevo",
       "price": 6500,
-      "stockQuantity": 3,
+      "stockQuantity": 1,
       "ingredients": "Trozos de chocolate semi amargo de primera calidad, gotas de chocolate oscuro, avellanas, cacao en polvo, manteca, azúcar, harina, vainilla y relleno de Nutella.",
       "desc": "Trozos de chocolate semi amargo de primera calidad, gotas de chocolate oscuro, avellanas, cacao en polvo, manteca, azúcar, harina, vainilla y relleno de Nutella.",
       "img": "Galeria de Galletas/Nocciolle Supreme galeria.jpg",
@@ -53,7 +53,7 @@
       "line": "vip",
       "condition": "nuevo",
       "price": 6500,
-      "stockQuantity": 12,
+      "stockQuantity": 10,
       "ingredients": "Trozos de chocolate blanco de primera calidad, gotas de chocolate blanco, nueces, cacao en polvo, colorante vegetal rojo, manteca, azúcar, harina, vainilla y relleno de queso crema",
       "desc": "Trozos de chocolate blanco de primera calidad, gotas de chocolate blanco, nueces, cacao en polvo, colorante vegetal rojo, manteca, azúcar, harina, vainilla y relleno de queso crema",
       "img": "Galeria de Galletas/Red Velvet Deluxe.jfif",
@@ -87,7 +87,7 @@
       "line": "vip",
       "condition": "nuevo",
       "price": 6500,
-      "stockQuantity": 14,
+      "stockQuantity": 12,
       "ingredients": "Trozos de chocolate semi amargo de primera calidad, gotas de chocolate, cacao en polvo, manteca, azúcar, harina, vainilla y relleno de crema de maracuyá",
       "desc": "Trozos de chocolate semi amargo de primera calidad, gotas de chocolate, cacao en polvo, manteca, azúcar, harina, vainilla y relleno de crema de maracuyá",
       "img": "Galeria de Galletas/Choco Pasión.jfif",
@@ -104,7 +104,7 @@
       "line": "vip",
       "condition": "temporal",
       "price": 6500,
-      "stockQuantity": 15,
+      "stockQuantity": 13,
       "ingredients": "Ralladura de zanahorias, manteca, nueces, azúcar, harina, vainilla y relleno de crema de queso tipo frosting",
       "desc": "Ralladura de zanahorias, manteca, nueces, azúcar, harina, vainilla y relleno de crema de queso tipo frosting",
       "img": "Galeria de Galletas/Carrot Cookie.jpg",
@@ -121,7 +121,7 @@
       "line": "vip",
       "condition": "fijo",
       "price": 6500,
-      "stockQuantity": 15,
+      "stockQuantity": 14,
       "ingredients": "Trozos de chocolate blanco de primera calidad, gotas de chocolate blanco, manteca, azúcar, harina, vainilla y relleno de crema de limón",
       "desc": "Trozos de chocolate blanco de primera calidad, gotas de chocolate blanco, manteca, azúcar, harina, vainilla y relleno de crema de limón",
       "img": "Galeria de Galletas/Lemon Pie Luxury.jpg",
@@ -138,7 +138,7 @@
       "line": "vip",
       "condition": "fijo",
       "price": 6500,
-      "stockQuantity": 13,
+      "stockQuantity": 11,
       "ingredients": "Trozos de chocolate semi amargo de primera calidad, gotas de chocolate, nueces, manteca, azúcar, harina, vainilla y crema brigadeiro",
       "desc": "Trozos de chocolate semi amargo de primera calidad, gotas de chocolate, nueces, manteca, azúcar, harina, vainilla y crema brigadeiro",
       "img": "Galeria de Galletas/Briga Nut.jfif",
@@ -155,7 +155,7 @@
       "line": "sin-gluten",
       "condition": "",
       "price": 6500,
-      "stockQuantity": 14,
+      "stockQuantity": 13,
       "ingredients": "Premezcla sin gluten, harina de maní, manteca, azúcar blanca y rubia, huevo, yema, leche en polvo, vainilla, polvo de hornear, sal, bicarbonato, gotas de chocolate y nueces picadas. Relleno de dulce de leche repostero 20 g.",
       "desc": "Masa de vainilla sin gluten compartida con Happy Cookie, con chocolate, nueces y relleno de dulce de leche repostero.",
       "img": "Galeria de Galletas/Choco Nut.jpg",
@@ -173,7 +173,7 @@
       "line": "sin-gluten",
       "condition": "",
       "price": 6500,
-      "stockQuantity": 14,
+      "stockQuantity": 13,
       "ingredients": "Premezcla sin gluten, harina de maní, cacao amargo, manteca, azúcar blanca y rubia, huevo, yema, leche fluida, leche en polvo, vainilla, polvo de hornear, sal y bicarbonato. Inclusiones: 12 g de chocolate semiamargo y 8 g de chocolate blanco. Relleno: 20 g de brigadeiro firme.",
       "desc": "Masa de cacao semiamargo sin gluten compartida con Choco Frutilla, con chocolate semiamargo, chocolate blanco y relleno de brigadeiro firme.",
       "img": "Galeria de Galletas/Super Choco.jpg",
@@ -191,7 +191,7 @@
       "line": "sin-gluten",
       "condition": "nuevo",
       "price": 6500,
-      "stockQuantity": 20,
+      "stockQuantity": 18,
       "ingredients": "Premezcla sin gluten, harina de maní, cacao amargo, manteca, azúcar, huevo, leche fluida, leche en polvo, vainilla, polvo de hornear, bicarbonato y 20 g de gotas de chocolate semiamargo como decoración. Relleno de mermelada reducida de frutilla, 20 g.",
       "desc": "Cookie de chocolate con gotas de chocolate semiamargo como decoración y 20 g de relleno de mermelada reducida de frutilla.",
       "img": "Galeria de Galletas/Choco Frutilla.jpg",
@@ -227,7 +227,7 @@
       "line": "sin-gluten",
       "condition": "",
       "price": 6500,
-      "stockQuantity": 15,
+      "stockQuantity": 14,
       "ingredients": "Premezcla sin gluten, harina de maní, manteca, azúcar blanca y rubia, huevo, yema, leche en polvo, vainilla, polvo de hornear, sal, bicarbonato, semillas, nueces, pasas, maní, almendras, castañas de cajú y miel. Relleno de dulce de leche repostero 20 g.",
       "desc": "Cookie de vainilla sin gluten con granola crocante y relleno de dulce de leche repostero.",
       "img": "Galeria de Galletas/Cookie Granola.jpg",
@@ -245,7 +245,7 @@
       "line": "vip",
       "condition": "nuevo",
       "price": 6500,
-      "stockQuantity": 15,
+      "stockQuantity": 14,
       "ingredients": "Trozos de chocolate semi amargo de primera calidad, manteca, harina, azucar, cacao oscuro, nueces y gotas de chocolate semi amargo. Relleno de dulce de leche al ron. ",
       "desc": "Trozos de chocolate semi amargo de primera calidad, manteca, harina, azucar, cacao oscuro, nueces y gotas de chocolate semi amargo. Relleno de dulce de leche al ron. ",
       "img": "Galeria de Galletas/Choco Milk Luxury.jfif",
@@ -262,7 +262,7 @@
       "line": "vip",
       "condition": "",
       "price": 6500,
-      "stockQuantity": 11,
+      "stockQuantity": 10,
       "ingredients": "Trozos de chocolate semi amargo de primera calidad, granitos de café tostado de adorno, cacao en polvo, manteca, polvo de canela y de cacao, azúcar, harina, vainilla y relleno de crema de café",
       "desc": "Trozos de chocolate semi amargo de primera calidad, granitos de café tostado de adorno, cacao en polvo, manteca, polvo de canela y de cacao, azúcar, harina, vainilla y relleno de crema de café",
       "img": "Galeria de Galletas/Tiramisu Plus galeria.jpg",
@@ -289,7 +289,8 @@
     "0465efec-7159-419a-b64c-d38f84bb50c0",
     "1b55fe38-87a8-4e77-8667-4b454d4f1d77",
     "6b993ff6-e22d-4cdd-9873-a80b171cbf3e",
-    "7c8db2b4-31ed-4085-b376-aefdb05daac4"
+    "7c8db2b4-31ed-4085-b376-aefdb05daac4",
+    "2874f685-6415-483c-9d18-01c381734b63"
   ],
   "processedSales": {
     "9e108f09-42f5-4bb5-9a77-7efc24e8fb92": [
@@ -362,6 +363,56 @@
       {
         "productId": "nocciollasupreme",
         "quantity": 1
+      }
+    ],
+    "2874f685-6415-483c-9d18-01c381734b63": [
+      {
+        "productId": "briganut",
+        "quantity": 2
+      },
+      {
+        "productId": "choconut",
+        "quantity": 1
+      },
+      {
+        "productId": "triplechoco",
+        "quantity": 1
+      },
+      {
+        "productId": "granola",
+        "quantity": 1
+      },
+      {
+        "productId": "redvelvetcheese",
+        "quantity": 2
+      },
+      {
+        "productId": "nocciollasupreme",
+        "quantity": 2
+      },
+      {
+        "productId": "chocopasión",
+        "quantity": 2
+      },
+      {
+        "productId": "carrotcookie",
+        "quantity": 2
+      },
+      {
+        "productId": "lemonpieluxury",
+        "quantity": 1
+      },
+      {
+        "productId": "chocomilkluxury",
+        "quantity": 1
+      },
+      {
+        "productId": "tiramisúplus",
+        "quantity": 1
+      },
+      {
+        "productId": "cookiechocfrutilla",
+        "quantity": 2
       }
     ]
   }
