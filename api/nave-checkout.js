@@ -7,11 +7,77 @@ const ORDERS_KEY = getRedisKey('dulce-feliz-generated-orders');
 const NAVE_PAYMENT_METHOD = 'Sistema Nave de Galicia / MODO';
 const NAVE_CHECKOUT_ENABLED = process.env.NAVE_ENVIRONMENT === 'production';
 
+const STORE_RETURN_ORIGIN = 'https://www.dulceyfeliz.online/';
+
 class CheckoutValidationError extends Error {}
 
 function respond(res, status, payload) {
   res.setHeader('Cache-Control', 'no-store');
   return res.status(status).json(payload);
+}
+
+function matchesToken(provided, expected) {
+  if (typeof provided !== 'string' || typeof expected !== 'string') return false;
+  const providedBuffer = Buffer.from(provided);
+  const expectedBuffer = Buffer.from(expected);
+  return providedBuffer.length === expectedBuffer.length
+    && crypto.timingSafeEqual(providedBuffer, expectedBuffer);
+}
+
+function buildCallbackUrl(orderId, receiptToken) {
+  const url = new URL(STORE_RETURN_ORIGIN);
+  url.searchParams.set('nave_return', '1');
+  url.searchParams.set('orderId', orderId);
+  url.searchParams.set('token', receiptToken);
+  return url.toString();
+}
+
+function buildPublicReceipt(order) {
+  const approved = order.paymentStatus === 'APPROVED' || ['completed', 'confirmed'].includes(order.status);
+  const delivery = order.delivery ? {
+    companyName: order.delivery.companyName || '',
+    zoneName: order.delivery.zoneName || '',
+    locality: order.delivery.locality || '',
+    shippingPayment: order.delivery.shippingPayment || '',
+    collectionDate: order.delivery.collectionDate || '',
+    holidayReopeningDate: order.delivery.holidayReopeningDate || '',
+    recipient: order.delivery.recipient || '',
+    buyerDocument: order.delivery.buyerDocument || '',
+    street: order.delivery.street || '',
+    number: order.delivery.number || '',
+    floor: order.delivery.floor || '',
+    apartment: order.delivery.apartment || '',
+    neighborhood: order.delivery.neighborhood || '',
+    province: order.delivery.province || '',
+    crossStreets: order.delivery.crossStreets || '',
+    landmark: order.delivery.landmark || '',
+    phone: order.delivery.phone || '',
+    phoneAlt: order.delivery.phoneAlt || '',
+    authorized: order.delivery.authorized || ''
+  } : null;
+
+  return {
+    id: order.id,
+    orderNumber: order.orderNumber,
+    createdAt: order.createdAt,
+    confirmedAt: order.confirmedAt || order.statusUpdatedAt || '',
+    customerName: order.customerName,
+    address: order.address || '',
+    shippingMethod: order.shippingMethod,
+    destinationType: order.destinationType || '',
+    businessDeliveryHours: order.businessDeliveryHours || '',
+    shippingCost: Number(order.shippingCost || 0),
+    productTotal: order.productTotal !== undefined ? Number(order.productTotal) : Number(order.total || 0),
+    total: Number(order.total || 0),
+    paymentMethod: order.paymentMethod,
+    paymentStatus: approved ? 'APPROVED' : (order.paymentStatus || 'PENDING'),
+    paymentId: order.paymentId || '',
+    status: order.status || 'generated',
+    paymentConfirmed: approved,
+    boxes: Array.isArray(order.boxes) ? order.boxes : [],
+    items: Array.isArray(order.items) ? order.items : [],
+    ...(delivery ? { delivery } : {})
+  };
 }
 
 async function redisCommand(command) {
@@ -87,8 +153,33 @@ function getVerifiedProducts(order, catalog) {
   };
 }
 
+async function getReceiptStatus(req, res) {
+  const orderId = req.query?.orderId;
+  const token = req.query?.token;
+  if (typeof orderId !== 'string' || !/^[0-9a-f-]{36}$/i.test(orderId)
+    || typeof token !== 'string' || !/^[0-9a-f]{48}$/i.test(token)) {
+    return respond(res, 400, { error: 'Los datos del comprobante no son válidos.' });
+  }
+  try {
+    const rawOrders = await redisCommand(['GET', ORDERS_KEY]);
+    const orders = rawOrders === null ? [] : JSON.parse(rawOrders);
+    if (!Array.isArray(orders)) throw new Error('El registro de pedidos tiene un formato inválido.');
+    const order = orders.find(item => item.id === orderId);
+    if (!order || !matchesToken(token, order.receiptToken)) {
+      return respond(res, 404, { error: 'No se encontró el comprobante solicitado.' });
+    }
+    return respond(res, 200, { receipt: buildPublicReceipt(order) });
+  } catch (error) {
+    console.error('Receipt status check failed', error);
+    return respond(res, 502, { error: error.message || 'No se pudo consultar el estado del pago.' });
+  }
+}
+
 async function handler(req, res) {
   if (req.method === 'GET') {
+    if (req.query?.orderId !== undefined || req.query?.token !== undefined) {
+      return getReceiptStatus(req, res);
+    }
     if (!NAVE_CHECKOUT_ENABLED) {
       return respond(res, 200, {
         available: false,
@@ -160,9 +251,36 @@ async function handler(req, res) {
     if (order.status === 'confirmed' || order.status === 'completed' || order.paymentStatus === 'APPROVED') {
       return respond(res, 409, { error: 'Este pedido ya figura como pagado.' });
     }
-    if (order.paymentRequest?.checkoutUrl) {
+    if (order.paymentRequest?.checkoutUrl && order.receiptToken) {
       return respond(res, 200, {
         checkoutUrl: order.paymentRequest.checkoutUrl,
+        orderId: order.id,
+        receiptToken: order.receiptToken,
+        reused: true
+      });
+    }
+
+    const receiptToken = order.receiptToken || crypto.randomBytes(24).toString('hex');
+    if (order.paymentRequest?.checkoutUrl) {
+      const saveTokenScript = `
+        local raw = redis.call('GET', KEYS[1])
+        if not raw then return nil end
+        local orders = cjson.decode(raw)
+        for index, order in ipairs(orders) do
+          if order.id == ARGV[1] then
+            if not order.receiptToken then order.receiptToken = ARGV[2] end
+            orders[index] = order
+            redis.call('SET', KEYS[1], cjson.encode(orders))
+            return order.receiptToken
+          end
+        end
+        return nil
+      `;
+      const savedToken = await redisCommand(['EVAL', saveTokenScript, '1', ORDERS_KEY, order.id, receiptToken]);
+      return respond(res, 200, {
+        checkoutUrl: order.paymentRequest.checkoutUrl,
+        orderId: order.id,
+        receiptToken: savedToken || receiptToken,
         reused: true
       });
     }
@@ -177,7 +295,7 @@ async function handler(req, res) {
         amount: { currency: 'ARS', value: verified.total },
         products: verified.products
       }],
-      additional_info: { callback_url: 'https://www.dulceyfeliz.online/' },
+      additional_info: { callback_url: buildCallbackUrl(order.id, receiptToken) },
       duration_time: 86400
     });
 
@@ -202,21 +320,36 @@ async function handler(req, res) {
       local orders = cjson.decode(raw)
       for index, order in ipairs(orders) do
         if order.id == ARGV[1] then
-          if order.paymentRequest then return cjson.encode(order.paymentRequest) end
+          if order.paymentRequest then
+            if not order.receiptToken then
+              order.receiptToken = ARGV[3]
+              orders[index] = order
+              redis.call('SET', KEYS[1], cjson.encode(orders))
+            end
+            return cjson.encode({ paymentRequest = order.paymentRequest, receiptToken = order.receiptToken })
+          end
           order.paymentRequest = cjson.decode(ARGV[2])
+          order.receiptToken = order.receiptToken or ARGV[3]
           orders[index] = order
           redis.call('SET', KEYS[1], cjson.encode(orders))
-          return cjson.encode(order.paymentRequest)
+          return cjson.encode({ paymentRequest = order.paymentRequest, receiptToken = order.receiptToken })
         end
       end
       return nil
     `;
     const saved = await redisCommand([
-      'EVAL', saveScript, '1', ORDERS_KEY, order.id, JSON.stringify(savedPaymentRequest)
+      'EVAL', saveScript, '1', ORDERS_KEY, order.id, JSON.stringify(savedPaymentRequest), receiptToken
     ]);
     if (!saved) throw new Error('No se pudo guardar la referencia de pago del pedido.');
-    const result = typeof saved === 'string' ? JSON.parse(saved) : saved;
-    return respond(res, 200, { checkoutUrl: result.checkoutUrl, reused: result.id !== paymentRequest.id });
+    const parsed = typeof saved === 'string' ? JSON.parse(saved) : saved;
+    const savedRequest = parsed.paymentRequest || parsed;
+    const finalToken = parsed.receiptToken || receiptToken;
+    return respond(res, 200, {
+      checkoutUrl: savedRequest.checkoutUrl,
+      orderId: order.id,
+      receiptToken: finalToken,
+      reused: savedRequest.id !== paymentRequest.id
+    });
   } catch (error) {
     console.error('Nave checkout request failed', error);
     const status = error instanceof CheckoutValidationError ? 409 : 502;

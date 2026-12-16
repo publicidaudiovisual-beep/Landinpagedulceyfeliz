@@ -7,7 +7,35 @@ const endpoint = process.env.PRINT_AGENT_URL;
 const token = process.env.PRINT_AGENT_TOKEN;
 const printer = process.env.PRINT_AGENT_PRINTER;
 const archiveDir = process.env.PRINT_AGENT_ARCHIVE_DIR;
+const soundEnabled = process.env.PRINT_AGENT_SOUND !== 'false';
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+function playNewOrderAlarm(isNavePayment) {
+  if (!soundEnabled || process.platform !== 'win32') return;
+  try {
+    const repeats = isNavePayment ? 3 : 2;
+    const command = [
+      'try {',
+      '  Add-Type -AssemblyName System.Windows.Forms -ErrorAction SilentlyContinue;',
+      `  for ($i = 0; $i -lt ${repeats}; $i++) {`,
+      '    [System.Media.SystemSounds]::Exclamation.Play();',
+      '    [Console]::Beep(880, 180);',
+      '    [Console]::Beep(1175, 180);',
+      '    [Console]::Beep(1568, 320);',
+      '    Start-Sleep -Milliseconds 350;',
+      '  }',
+      '} catch {}'
+    ].join(' ');
+    const child = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', command], {
+      windowsHide: true,
+      stdio: 'ignore'
+    });
+    child.on('error', () => {});
+    child.unref();
+  } catch {
+    // Nunca interrumpir la impresión si el sistema de sonido no está disponible.
+  }
+}
 
 function validateConfig() {
   const url = new URL(endpoint);
@@ -120,6 +148,7 @@ async function run() {
         throw new Error('La reserva de impresión es inválida; revisá la cola en el panel.');
       }
       console.log(`Trabajo ${job.id} reservado. Enviando a la impresora.`);
+      playNewOrderAlarm(job.order.paymentMethod === 'Sistema Nave de Galicia / MODO' && job.order.paymentStatus === 'APPROVED');
       try {
         await saveArchive(job);
         while (true) {

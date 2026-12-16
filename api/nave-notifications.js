@@ -1,6 +1,7 @@
 const { getPayment } = require('../lib/nave');
 const ordersApi = require('./orders');
 const { enqueuePaidOrder } = require('../lib/print-jobs');
+const { notifyOwnerOfApprovedNavePayment } = require('../lib/notify-owner');
 
 function respond(res, status, payload) {
   res.setHeader('Cache-Control', 'no-store');
@@ -69,6 +70,9 @@ module.exports = async function handler(req, res) {
       return respond(res, 409, { error: 'El monto aprobado por Nave no coincide con el pedido.' });
     }
 
+    const alreadyConfirmed = order.paymentStatus === 'APPROVED'
+      && ['completed', 'confirmed'].includes(order.status);
+
     if (order.delivery?.shippingPayment === 'together') {
       await ordersApi.markNaveShippingPaid(order.id, notification.payment_id);
     }
@@ -82,6 +86,9 @@ module.exports = async function handler(req, res) {
       return respond(res, confirmation.status, {
         error: confirmation.body?.error || 'No se pudo confirmar el pedido y descontar el inventario.'
       });
+    }
+    if (!alreadyConfirmed) {
+      await notifyOwnerOfApprovedNavePayment(confirmation.body?.order || order, notification.payment_id);
     }
     return respond(res, 200, { received: true, confirmed: true });
   } catch (error) {

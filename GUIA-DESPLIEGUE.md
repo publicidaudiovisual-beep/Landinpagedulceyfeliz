@@ -112,7 +112,15 @@ En esta rama el checkout está habilitado únicamente cuando `NAVE_ENVIRONMENT` 
 
 El checkout crea la intención desde el servidor y redirige al `checkout_url` de Nave. En desktop, el checkout ofrece QR; en móviles, MODO y billeteras compatibles. Las tarjetas deben estar vinculadas a esos medios. El ingreso manual de tarjeta no está habilitado por defecto en producción; Nave debe aprobarlo por separado.
 
-Las nuevas intenciones de producción incluyen la URL de regreso `https://www.dulceyfeliz.online/`. Esta URL solo sirve para volver a la tienda: la confirmación del pago y el descuento de stock dependen de la notificación de Nave.
+Las nuevas intenciones de producción incluyen la URL de regreso `https://www.dulceyfeliz.online/?nave_return=1&orderId=...&token=...`. Al volver de Nave, la tienda consulta el estado del pago y, cuando la notificación ya fue aprobada, muestra al cliente su comprobante confirmado (no fiscal), le permite descargarlo en **PDF** y abrir **WhatsApp** con el texto completo del comprobante listo para enviar a la tienda.
+
+### Alertas sonoras en la PC y notificaciones en el celular
+
+- **Alarma en la computadora (servicio de impresión):** cuando `print-agent/agent.js` recibe un nuevo pedido encolado en Windows, reproduce automáticamente una alerta sonora (3 tonos para pagos Nave aprobados). Si necesitás desactivarla en esa PC, definí `PRINT_AGENT_SOUND=false`.
+- **Alarma en el panel (`admin.html`):** al iniciar sesión, hacé clic en **Activar alertas** (o **Probar alarma**) en la barra superior para habilitar el sonido del navegador y las notificaciones de escritorio cuando entre un pago aprobado de Nave (consulta cada 15 segundos).
+- **Notificaciones instantáneas en el celular:** cada vez que [api/nave-notifications.js](file:///c:/Users/User/OneDrive/Documents/Dulce%20y%20Feliz%20online/api/nave-notifications.js) confirma un pago aprobado por Nave, puede enviarte un aviso push al instante si configurás en Vercel cualquiera de estas variables (opcionales, podés usar una o ambas):
+  - **Opción recomendada (ntfy — 1 minuto):** instalá la app gratuita **ntfy** en Android o iPhone, suscribite a un tema privado con nombre difícil de adivinar (ej. `dulce-y-feliz-pagos-9f4k2m`) y agregá en Vercel la variable `NTFY_TOPIC_URL=https://ntfy.sh/tu-tema-secreto`.
+  - **Opción Telegram:** creá un bot con `@BotFather`, obtené tu `chat_id` y agregá en Vercel `TELEGRAM_BOT_TOKEN` y `TELEGRAM_CHAT_ID`.
 
 Lo más seguro es probar primero en un despliegue **Preview**. En **Vercel → Project Settings → Environment Variables**, agrega las credenciales sandbox seleccionando solo el entorno **Preview**; no las agregues a Production. No las pongas en archivos del sitio ni las compartas por chat:
 

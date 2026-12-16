@@ -67,7 +67,7 @@ test('production payment creation reaches request validation', async () => {
   assert.equal(response.statusCode, 400);
 });
 
-test('new production payment requests include the public store return URL', async () => {
+test('new production payment requests include the public store return URL with order token', async () => {
   const originalFetch = global.fetch;
   const orderId = '12345678-1234-1234-1234-123456789abc';
   const order = {
@@ -83,7 +83,9 @@ test('new production payment requests include the public store return URL', asyn
       const command = JSON.parse(options.body);
       if (command[0] === 'SET') return reply({ result: 'OK' });
       if (command[0] === 'GET') return reply({ result: JSON.stringify([order]) });
-      if (command[0] === 'EVAL' && command.length === 6) return reply({ result: command[5] });
+      if (command[0] === 'EVAL' && command.length === 7) {
+        return reply({ result: JSON.stringify({ paymentRequest: JSON.parse(command[5]), receiptToken: command[6] }) });
+      }
       if (command[0] === 'EVAL') return reply({ result: 1 });
     }
     if (url.startsWith('https://api.github.com/')) {
@@ -103,7 +105,13 @@ test('new production payment requests include the public store return URL', asyn
     const response = await request(variables, 'POST', { orderId });
     assert.equal(response.statusCode, 200);
     assert.equal(response.body.checkoutUrl, 'https://checkout.ranty.io/test');
-    assert.deepEqual(paymentBody.additional_info, { callback_url: 'https://www.dulceyfeliz.online/' });
+    assert.equal(response.body.orderId, orderId);
+    assert.match(response.body.receiptToken, /^[0-9a-f]{48}$/);
+    const callbackUrl = new URL(paymentBody.additional_info.callback_url);
+    assert.equal(callbackUrl.origin, 'https://www.dulceyfeliz.online');
+    assert.equal(callbackUrl.searchParams.get('nave_return'), '1');
+    assert.equal(callbackUrl.searchParams.get('orderId'), orderId);
+    assert.equal(callbackUrl.searchParams.get('token'), response.body.receiptToken);
   } finally {
     global.fetch = originalFetch;
   }

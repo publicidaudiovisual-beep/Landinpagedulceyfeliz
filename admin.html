@@ -66,7 +66,13 @@
           <p class="text-[10px] uppercase tracking-[0.2em] text-goldLight">Gestión Integral de Tienda</p>
         </div>
       </div>
-      <div class="flex items-center gap-4">
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+        <button type="button" id="toggle-admin-alerts" class="rounded-xl border border-emerald-500/40 bg-emerald-950/30 px-3 py-2 text-xs text-emerald-200 hover:bg-emerald-900/40 transition-colors">
+          <i class="fa-solid fa-bell mr-1"></i> <span id="toggle-admin-alerts-label">Activar alertas</span>
+        </button>
+        <button type="button" id="test-admin-alarm" class="rounded-xl border border-gold/40 px-3 py-2 text-xs text-goldLight hover:bg-gold/10 transition-colors" title="Probar sonido de alarma">
+          <i class="fa-solid fa-volume-high mr-1"></i> Probar alarma
+        </button>
         <a href="index.html" target="_blank" class="rounded-xl border border-gold/40 px-4 py-2 text-xs uppercase tracking-wider text-goldLight hover:bg-gold/10 transition-colors">
           <i class="fa-solid fa-store mr-1"></i> Ver Tienda
         </a>
@@ -83,6 +89,19 @@
       <button type="button" id="orders-tab" class="px-4 py-3 text-sm text-gray-400">Pedidos generados</button>
       <button type="button" id="shipping-tab" class="px-4 py-3 text-sm text-gray-400">Envíos</button>
     </nav>
+    <div id="nave-payment-alert-banner" class="hidden rounded-2xl border border-emerald-400/60 bg-emerald-950/50 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3" role="status" aria-live="assertive">
+      <div class="flex items-center gap-3">
+        <i class="fa-solid fa-bell text-emerald-300 text-xl" aria-hidden="true"></i>
+        <div>
+          <p class="font-serif-luxury text-xl text-emerald-200">¡Nuevo pago aprobado por Nave!</p>
+          <p id="nave-payment-alert-text" class="text-xs text-gray-200"></p>
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" id="nave-alert-go-orders" class="gold-button rounded-xl px-4 py-2 text-xs uppercase tracking-wider">Ver pedido</button>
+        <button type="button" id="nave-alert-dismiss" class="rounded-xl border border-white/20 px-3 py-2 text-xs text-gray-200 hover:text-white">Entendido</button>
+      </div>
+    </div>
     <div id="orders-view" class="space-y-8" hidden>
       <section class="glass-card p-6 sm:p-8 space-y-5">
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-white/10 pb-4">
@@ -729,7 +748,8 @@
 
         adminPassword = val;
         document.getElementById('auth-modal').classList.add('hidden');
-        loadAdminData();
+        await loadAdminData();
+        startAdminPaymentMonitor();
       } catch (error) {
         errorMessage.textContent = error.message || 'No se pudo validar el acceso. Inténtalo de nuevo.';
         errorMessage.classList.remove('hidden');
@@ -1777,6 +1797,155 @@
       downloadAnchor.remove();
       alert('¡Archivo catalog-data.json descargado con éxito! Puedes usarlo como copia de respaldo.');
     }
+
+    let adminAudioContext = null;
+    let adminSoundAlertsEnabled = false;
+    let knownApprovedNaveOrderIds = null;
+    let adminPaymentMonitorTimer = null;
+
+    function ensureAdminAudioContext() {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return null;
+      if (!adminAudioContext) adminAudioContext = new AudioCtx();
+      if (adminAudioContext.state === 'suspended') {
+        adminAudioContext.resume().catch(() => {});
+      }
+      return adminAudioContext;
+    }
+
+    function playAdminAlarmChime() {
+      const ctx = ensureAdminAudioContext();
+      if (!ctx || ctx.state !== 'running') return false;
+      const notes = [880, 1174.66, 1567.98];
+      const now = ctx.currentTime;
+      for (let round = 0; round < 3; round++) {
+        notes.forEach((freq, idx) => {
+          const start = now + round * 0.72 + idx * 0.16;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, start);
+          gain.gain.setValueAtTime(0.001, start);
+          gain.gain.exponentialRampToValueAtTime(0.28, start + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + 0.22);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(start);
+          osc.stop(start + 0.24);
+        });
+      }
+      return true;
+    }
+
+    function updateAlertButtonState() {
+      const button = document.getElementById('toggle-admin-alerts');
+      const label = document.getElementById('toggle-admin-alerts-label');
+      if (!button || !label) return;
+      if (adminSoundAlertsEnabled) {
+        label.textContent = 'Alertas activas';
+        button.classList.add('border-emerald-400', 'bg-emerald-900/50', 'text-emerald-100');
+      } else {
+        label.textContent = 'Activar alertas';
+        button.classList.remove('border-emerald-400', 'bg-emerald-900/50', 'text-emerald-100');
+      }
+    }
+
+    function isApprovedNaveOrder(order) {
+      return order?.paymentMethod === 'Sistema Nave de Galicia / MODO'
+        && (order.paymentStatus === 'APPROVED' || ['completed', 'confirmed'].includes(order.status));
+    }
+
+    function triggerNewNavePaymentAlert(newOrders) {
+      const latest = newOrders[0];
+      const orderNum = formatOrderNumber(latest.orderNumber);
+      const total = `$${Number(latest.total || 0).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      const summary = newOrders.length === 1
+        ? `${orderNum} · ${latest.customerName} · ${total} (${latest.shippingMethod})`
+        : `${newOrders.length} nuevos pagos aprobados (último: ${orderNum} · ${latest.customerName} · ${total})`;
+
+      document.getElementById('nave-payment-alert-text').textContent = summary;
+      document.getElementById('nave-payment-alert-banner').classList.remove('hidden');
+
+      if (adminSoundAlertsEnabled) {
+        playAdminAlarmChime();
+      }
+      if (typeof Notification === 'function' && Notification.permission === 'granted') {
+        try {
+          new Notification(`Pago Nave aprobado · ${orderNum}`, {
+            body: summary,
+            icon: '/Iconos/icon-192-v4.png',
+            tag: `nave-paid-${latest.id}`
+          });
+        } catch {
+          // Algunos navegadores móviles requieren Service Worker para Notification constructor.
+        }
+      }
+    }
+
+    async function checkForNewPaidOrders() {
+      if (!adminPassword) return;
+      try {
+        const response = await fetch('./api/orders', {
+          cache: 'no-store',
+          headers: { Authorization: `Bearer ${adminPassword}` }
+        });
+        if (!response.ok) return;
+        const result = await response.json();
+        if (!Array.isArray(result.orders)) return;
+
+        const approved = result.orders.filter(isApprovedNaveOrder);
+        if (knownApprovedNaveOrderIds === null) {
+          knownApprovedNaveOrderIds = new Set(approved.map(order => order.id));
+          return;
+        }
+        const newlyApproved = approved.filter(order => !knownApprovedNaveOrderIds.has(order.id));
+        if (newlyApproved.length) {
+          newlyApproved.forEach(order => knownApprovedNaveOrderIds.add(order.id));
+          triggerNewNavePaymentAlert(newlyApproved);
+          await loadGeneratedOrders();
+          await loadPrintJobs();
+          renderAdminDashboard();
+        }
+      } catch (error) {
+        console.warn('No se pudo verificar si hay nuevos pagos de Nave:', error);
+      }
+    }
+
+    function startAdminPaymentMonitor() {
+      if (knownApprovedNaveOrderIds === null && Array.isArray(generatedOrders)) {
+        knownApprovedNaveOrderIds = new Set(generatedOrders.filter(isApprovedNaveOrder).map(order => order.id));
+      }
+      if (adminPaymentMonitorTimer) clearInterval(adminPaymentMonitorTimer);
+      adminPaymentMonitorTimer = window.setInterval(checkForNewPaidOrders, 15000);
+    }
+
+    document.getElementById('toggle-admin-alerts').addEventListener('click', async () => {
+      adminSoundAlertsEnabled = !adminSoundAlertsEnabled;
+      if (adminSoundAlertsEnabled) {
+        ensureAdminAudioContext();
+        playAdminAlarmChime();
+        if (typeof Notification === 'function' && Notification.permission === 'default') {
+          try { await Notification.requestPermission(); } catch {}
+        }
+      }
+      updateAlertButtonState();
+    });
+
+    document.getElementById('test-admin-alarm').addEventListener('click', () => {
+      adminSoundAlertsEnabled = true;
+      updateAlertButtonState();
+      ensureAdminAudioContext();
+      playAdminAlarmChime();
+    });
+
+    document.getElementById('nave-alert-go-orders').addEventListener('click', () => {
+      document.getElementById('nave-payment-alert-banner').classList.add('hidden');
+      document.getElementById('orders-tab').click();
+    });
+
+    document.getElementById('nave-alert-dismiss').addEventListener('click', () => {
+      document.getElementById('nave-payment-alert-banner').classList.add('hidden');
+    });
   </script>
 </body>
 </html>
